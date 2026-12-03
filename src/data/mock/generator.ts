@@ -19,7 +19,7 @@ const HOUR = 60 * MIN
 export const TICK_MS = 6 * MIN
 const DAILY_MEAN = 110
 const HISTORY_DAYS = 30
-const FUTURE_HOURS = 6
+const FUTURE_HOURS = 48
 
 export const ZONE_SIZES: Record<ZoneName, number> = { Resus: 4, Acute: 10, Minor: 6, Observation: 6 }
 export const TOTAL_ROOMS = Object.values(ZONE_SIZES).reduce((a, b) => a + b, 0)
@@ -157,6 +157,10 @@ const PREFERRED: Record<Severity, ZoneName[]> = {
 }
 const RANK: Record<Severity, number> = { Critical: 0, High: 1, Moderate: 2, Low: 3 }
 const ACTIVE_WINDOW = 14 * HOUR
+/** Minutes after arrival when each flag comes on. The waiting rules use rounded minutes, hence the halves. */
+const REVIEW_AFTER = { Critical: 5.5, High: 20.5 }
+const STUCK_AFTER = 10.5
+const SENIOR_CALL_AFTER = 20
 
 function stateAt(plans: Plan[], t: number): Encounter[] {
   const out: Encounter[] = []
@@ -185,7 +189,7 @@ function stateAt(plans: Plan[], t: number): Encounter[] {
     const waitedMin = status === 'Waiting' ? Math.max(0, Math.round((t - p.arrivedAt) / MIN)) : 0
     const urgentReview = status === 'Waiting' && (p.priority === 'Critical' ? waitedMin > 5 : p.priority === 'High' ? waitedMin > 20 : false)
     const stuck = status === 'Waiting' && p.priority === 'Critical' && waitedMin > 10
-    const seniorCall = active && p.priority === 'Critical' && p.esc < 0.3
+    const seniorCall = active && p.priority === 'Critical' && p.esc < 0.3 && t - p.arrivedAt >= SENIOR_CALL_AFTER * MIN
     out.push({
       id: p.id, name: p.name, age: p.age, gender: p.gender, arrivedAt: p.arrivedAt, complaint: p.complaint,
       priority: p.priority, status, zone: zoneOf.get(p.id) ?? null,
@@ -195,11 +199,15 @@ function stateAt(plans: Plan[], t: number): Encounter[] {
       escalationNote: stuck ? `Waiting ${waitedMin} min for a room` : seniorCall ? 'Senior physician called' : null,
       tpl: p.tpl,
       outcome: p.outcome,
+      asOf: t,
       times: {
-        triagedAt: p.arrivedAt + (2 + Math.floor(p.esc * 4)) * MIN,
-        treatmentAt: p.arrivedAt + Math.round(p.wait) * MIN,
-        observationAt: p.obs > 0 ? p.arrivedAt + Math.round(p.wait + p.assess + p.treat) * MIN : null,
-        endAt: p.arrivedAt + Math.round(p.wait + p.assess + p.treat + p.obs) * MIN,
+        // Triage comes before anyone is seen. Rounding down keeps a reached stage out of the future.
+        triagedAt: p.arrivedAt + Math.min(2 + Math.floor(p.esc * 4), Math.floor(p.wait)) * MIN,
+        treatmentAt: p.arrivedAt + Math.floor(p.wait) * MIN,
+        observationAt: p.obs > 0 ? p.arrivedAt + Math.floor(p.wait + p.assess + p.treat) * MIN : null,
+        endAt: p.arrivedAt + Math.floor(p.wait + p.assess + p.treat + p.obs) * MIN,
+        reviewDueAt: urgentReview ? p.arrivedAt + REVIEW_AFTER[p.priority === 'Critical' ? 'Critical' : 'High'] * MIN : null,
+        escalatedAt: stuck ? p.arrivedAt + STUCK_AFTER * MIN : seniorCall ? p.arrivedAt + SENIOR_CALL_AFTER * MIN : null,
       },
     })
   }
@@ -207,14 +215,13 @@ function stateAt(plans: Plan[], t: number): Encounter[] {
 }
 
 function liveCounts(list: Encounter[]): LiveCounts {
-  let waiting = 0, critical = 0, treatment = 0, occupied = 0
+  let waiting = 0, treatment = 0, occupied = 0
   for (const e of list) {
     if (e.status === 'Waiting') waiting++
-    if (e.status !== 'Discharged' && e.priority === 'Critical') critical++
     if (e.status === 'In treatment') treatment++
     if (e.zone) occupied++
   }
-  return { waiting, critical, treatment, occupied }
+  return { waiting, treatment, occupied }
 }
 
 export function buildSnapshot(plans: Plan[], now: number): Snapshot {
@@ -222,8 +229,8 @@ export function buildSnapshot(plans: Plan[], now: number): Snapshot {
   const zones: Zone[] = (Object.keys(ZONE_SIZES) as ZoneName[]).map((name) => ({
     name, total: ZONE_SIZES[name], occupied: encounters.filter((e) => e.zone === name).length,
   }))
-  const earlier = liveCounts(stateAt(plans, now - HOUR))
-  return { now, encounters: encounters.reverse(), zones, earlier }
+  const earlierEncounters = stateAt(plans, now - HOUR)
+  return { now, encounters: encounters.reverse(), zones, earlier: liveCounts(earlierEncounters), earlierEncounters }
 }
 
 export type { Plan }

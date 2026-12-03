@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { AnimatedNumber } from './AnimatedNumber'
 
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn('skeleton rounded-md', className)} />
@@ -54,20 +53,6 @@ export function ErrorState({ title, description, action, className }: { title: s
       <h2 className="text-title3 text-ink">{title}</h2>
       <p className="max-w-sm text-callout text-muted">{description}</p>
       {action && <div className="mt-2">{action}</div>}
-    </div>
-  )
-}
-
-/** Large number with a label. Used for queue counts. */
-export function StatTile({ label, value, hint, tint, text, dot }: { label: string; value: number | string; hint: string; tint: string; text: string; dot: string }) {
-  return (
-    <div data-reveal className={cn('rounded-xl px-6 py-5', tint)}>
-      <div className="flex items-center justify-between">
-        <span className={cn('text-headline', text)}>{label}</span>
-        <span className={cn('size-3 rounded-full', dot)} aria-hidden="true" />
-      </div>
-      <div className="num mt-4 text-value text-ink"><AnimatedNumber value={value} /></div>
-      <p className="mt-2 text-callout text-ink-2">{hint}</p>
     </div>
   )
 }

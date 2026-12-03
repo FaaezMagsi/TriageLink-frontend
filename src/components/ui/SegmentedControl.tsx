@@ -44,7 +44,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             tabIndex={on || (!options.includes(value) && o === options[0]) ? 0 : -1}
             onClick={() => onChange(o)}
             className={cn(
-              'relative h-10 min-w-0 flex-auto whitespace-nowrap rounded-full px-1.5 sm:flex-1 sm:px-3 text-callout font-semibold transition-[color,transform] active:scale-[0.97] pointer-coarse:h-11',
+              'relative h-9 min-w-0 flex-auto whitespace-nowrap rounded-full px-1.5 sm:flex-1 sm:px-3 text-callout font-semibold transition-[color,transform] active:scale-[0.97] pointer-coarse:h-11',
               on ? 'text-ink' : 'text-muted hover:bg-line/60 hover:text-ink',
             )}
           >

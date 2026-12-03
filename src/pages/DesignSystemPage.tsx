@@ -97,8 +97,8 @@ export function DesignSystemPage() {
 
       <Section title="Typography" description="Inter, with an Apple-style scale. Weights: 400 body, 500 interface, 600 headings and buttons. Tabular numerals for vitals and counts.">
         <Card className="flex flex-col gap-4">
-          <div className="text-largetitle">Display and primary values · 36</div>
-          <div className="text-title1">Page heading · 28</div>
+          <div className="text-largetitle">Page heading and key figures · 36</div>
+          <div className="text-title1">Secondary title · 28</div>
           <div className="text-title2">Section heading · 22</div>
           <div className="text-title3">Card heading · 18</div>
           <div className="text-headline">Headline · 16 semibold</div>
@@ -112,9 +112,9 @@ export function DesignSystemPage() {
 
       <Section title="Spacing, radius and shadow" description="4 px grid with named roles: page, section, card, form, table row, navigation. Radii 6 / 8 / 12 / 16 / 20 / 28. Elevation is a hairline plus a restrained shadow; glass is used only on sticky bars.">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card variant="flat"><p className="mb-3 text-callout font-semibold">Spacing</p><div className="flex items-end gap-2">{[1, 2, 3, 4, 6, 8, 12].map((n) => <div key={n} className="flex flex-col items-center gap-1"><div className="w-3 rounded-sm bg-accent" style={{ height: n * 4 }} /><span className="text-caption text-muted">{n * 4}</span></div>)}</div></Card>
-          <Card variant="flat"><p className="mb-3 text-callout font-semibold">Radius</p><div className="flex items-end gap-2">{(['rounded-xs', 'rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl', 'rounded-full'] as const).map((r) => <div key={r} className={`size-10 bg-accent-tint ${r}`} title={r} />)}</div></Card>
-          <Card variant="flat"><p className="mb-3 text-callout font-semibold">Shadow</p><div className="flex gap-3">{(['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg'] as const).map((s) => <div key={s} className={`size-12 rounded-md bg-raised ${s}`} title={s} />)}</div></Card>
+          <Card><p className="mb-3 text-callout font-semibold">Spacing</p><div className="flex items-end gap-2">{[1, 2, 3, 4, 6, 8, 12].map((n) => <div key={n} className="flex flex-col items-center gap-1"><div className="w-3 rounded-md bg-accent" style={{ height: n * 4 }} /><span className="text-caption text-muted">{n * 4}</span></div>)}</div></Card>
+          <Card><p className="mb-3 text-callout font-semibold">Radius</p><div className="flex items-end gap-2">{(['rounded-xs', 'rounded-md', 'rounded-xl', 'rounded-full'] as const).map((r) => <div key={r} className={`size-10 bg-accent-tint ${r}`} title={r} />)}</div></Card>
+          <Card><p className="mb-3 text-callout font-semibold">Shadow</p><div className="flex gap-3">{(['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg'] as const).map((s) => <div key={s} className={`size-12 rounded-md bg-raised ${s}`} title={s} />)}</div></Card>
         </div>
       </Section>
 
@@ -134,11 +134,10 @@ export function DesignSystemPage() {
       <Section title="Cards and badges">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card><CardHeader title="Elevated" description="Default card for main content." /><div className="flex flex-wrap gap-2">{SEVERITIES.map((s) => <SeverityBadge key={s} level={s} />)}</div></Card>
-          <Card variant="flat"><CardHeader title="Flat" description="Bordered card for dense areas." /><div className="flex flex-wrap gap-2"><FlagBadge level="error">ERR_SPO2_RANGE</FlagBadge><FlagBadge level="warn">WARN_NARROW_PULSE_PRESSURE</FlagBadge><FlagBadge level="miss">MISS_RR</FlagBadge><FlagBadge level="info">INFO_MISSING_PAIN</FlagBadge><FlagBadge level="ok">Passed</FlagBadge></div></Card>
           <Card variant="tinted"><CardHeader title="Tinted" description="Quiet grouping inside a screen." /><SeverityBadge level="Critical" size="lg" /></Card>
         </div>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[...SEVERITIES].reverse().map((s, i) => <StatTile key={s} label={s} value={[8, 6, 15, 11][i] ?? 0} hint={SEVERITY_STYLE[s].hint} tint={SEVERITY_STYLE[s].tint} text={SEVERITY_STYLE[s].text} dot={SEVERITY_STYLE[s].dot} />)}
+          {[...SEVERITIES].reverse().map((s, i) => <StatTile key={s} label={s} value={[8, 6, 15, 11][i] ?? 0} hint={SEVERITY_STYLE[s].hint} severity={s} />)}
         </div>
       </Section>
 

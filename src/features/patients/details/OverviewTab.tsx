@@ -19,8 +19,8 @@ export function OverviewTab({ r, now, issues, view }: { r: PatientRecord; now: n
   const open = issues.filter((i) => i.status === 'unverified' || i.status === 'pending')
   const attention = [e.escalated && e.escalationNote, e.urgentReview && `Waiting ${e.waitedMin} min for urgent review`, ...open.map((i) => `${i.label}: ${CATEGORY_META[i.category].label.toLowerCase()} (${STATUS_META[i.status].label.toLowerCase()})`)].filter(Boolean) as string[]
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <Card padding="lg">
+    <div className="grid gap-section lg:grid-cols-3">
+      <Card>
         <CardHeader title="Current status" />
         <Rows rows={[
           ['Priority', <PatientPriority key="p" view={view} active={isActive(e)} />],
@@ -32,7 +32,7 @@ export function OverviewTab({ r, now, issues, view }: { r: PatientRecord; now: n
         ]} />
       </Card>
 
-      <Card padding="lg" className="lg:col-span-2">
+      <Card className="lg:col-span-2">
         <CardHeader title="Vital signs at arrival" description="Values are shown exactly as entered. Highlighted values are flagged and not yet confirmed." />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {VITALS.map((v) => {
@@ -50,7 +50,7 @@ export function OverviewTab({ r, now, issues, view }: { r: PatientRecord; now: n
         </ul>
       </Card>
 
-      <Card padding="lg">
+      <Card>
         <CardHeader title="Patient information" />
         <Rows rows={[
           ['Name', `${r.firstName} ${r.lastName}`],
@@ -62,7 +62,7 @@ export function OverviewTab({ r, now, issues, view }: { r: PatientRecord; now: n
         ]} />
       </Card>
 
-      <Card padding="lg">
+      <Card>
         <CardHeader title="Medical background" />
         <Rows rows={[
           ['Arrival mode', r.arrivalMode],
@@ -72,7 +72,7 @@ export function OverviewTab({ r, now, issues, view }: { r: PatientRecord; now: n
         ]} />
       </Card>
 
-      <Card padding="lg">
+      <Card>
         <CardHeader title="Needs attention" />
         {attention.length === 0 ? <p className="text-callout text-muted">Nothing flagged for this patient.</p> : (
           <ul className="flex flex-col gap-3">

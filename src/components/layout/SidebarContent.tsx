@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn'
 import { NAV_GROUPS, isNavActive, ROUTES } from '@/app/routes'
 import { DEMO_USER } from '@/data/demo'
 import { criticalCount, useDemoData } from '@/data/mock'
+import { usePriorityOf } from '@/features/patients/usePriorityOf'
 import { Avatar, Icon, IconButton, Tooltip } from '@/components/ui'
 import { spring } from '@/design/motion'
 
@@ -20,7 +21,7 @@ interface Props {
 export function SidebarContent({ collapsed, idPrefix, onNavigate }: Props) {
   const { pathname } = useLocation()
   const { snapshot } = useDemoData()
-  const alertCount = criticalCount(snapshot)
+  const alertCount = criticalCount(snapshot, usePriorityOf())
   const navigate = useNavigate()
   const fade = cn('overflow-hidden whitespace-nowrap transition-[opacity,max-width] transition-ios', collapsed ? 'max-w-0 opacity-0' : 'max-w-48 opacity-100')
   const signOut = () => { onNavigate?.(); navigate(ROUTES.login.path) }

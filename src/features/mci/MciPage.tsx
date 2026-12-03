@@ -1,34 +1,21 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { MeasuredChart } from '@/components/ui/MeasuredChart'
 import { Activity, FastForward, OctagonAlert, Power, RotateCcw, ShieldCheck } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, CardHeader, Field, Modal, PageHeader, PrimaryButton, SimulatedBadge, Textarea } from '@/components/ui'
+import { Button, Card, CardHeader, Field, Modal, PageHeader, PrimaryButton, SimulatedBadge, Textarea, StatTile, TextLink } from '@/components/ui'
 import { useDemoData } from '@/data/mock'
 import { mciLog, mciState } from '@/data/mock/mci-sim'
 import { SEVERITIES } from '@/types/triage'
-import { SEVERITY_STYLE } from '@/lib/severity'
 import { chart } from '@/design/chart'
 import { formatClock, formatDay } from '@/lib/time'
 import { cn } from '@/lib/cn'
 import { ActivationModal } from './ActivationModal'
 import { useMci } from './useMci'
 
-const Tag = () => <SimulatedBadge />
 const STAGE = [['awaiting', 'Awaiting assessment'], ['treatment', 'In treatment'], ['observation', 'In observation'], ['done', 'Discharged or moved']] as const
 const tip = { contentStyle: chart.tooltip, cursor: { fill: 'var(--sunken)' } }
-const ch = (h: number, children: React.ReactElement) => <div className="h-[240px] w-full min-w-0" style={{ minHeight: h }}><MeasuredChart>{children}</MeasuredChart></div>
-
-function Tile({ label, value, sub, sev }: { label: string; value: number | string; sub?: string; sev?: (typeof SEVERITIES)[number] }) {
-  return (
-    <div className={cn('min-w-0 rounded-xl p-4', sev ? SEVERITY_STYLE[sev].tint : 'bg-sunken')}>
-      <p className={cn('text-footnote font-medium', sev ? SEVERITY_STYLE[sev].text : 'text-muted')}>{label}</p>
-      <p className="num mt-1 text-title1 text-ink">{value}</p>
-      {sub && <p className="text-footnote text-muted">{sub}</p>}
-    </div>
-  )
-}
+const ch = (children: React.ReactElement) => <div className="h-chart w-full min-w-0"><MeasuredChart>{children}</MeasuredChart></div>
 
 function Bar2({ label, used, total }: { label: string; used: number; total: number }) {
   const pct = Math.min(100, Math.round((used / total) * 100))
@@ -64,7 +51,7 @@ export function MciPage() {
   return (
     <Page>
       <PageHeader title="MCI Management" description="Command view for a large incident. Activation is a deliberate, recorded decision made by an authorised person."
-        badge={<Tag />}
+        badge={<SimulatedBadge />}
         actions={!incident
           ? <PrimaryButton leftIcon={<Power className="size-4" aria-hidden="true" />} onClick={() => setOpen(true)}>Begin MCI activation</PrimaryButton>
           : <div className="flex flex-wrap gap-2">
@@ -97,7 +84,7 @@ export function MciPage() {
       </Card>
 
       {!incident ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-section lg:grid-cols-2">
           <Card>
             <CardHeader title="Before activation" description="What happens when an authorised person starts MCI mode in this demo." />
             <ul className="mt-4 list-disc space-y-2 pl-5 text-callout text-ink-2">
@@ -109,41 +96,41 @@ export function MciPage() {
             </ul>
           </Card>
           <Card>
-            <CardHeader title="Current capacity" description="Normal operations, before any incident." action={<Tag />} />
+            <CardHeader title="Current capacity" description="Normal operations, before any incident." action={<SimulatedBadge />} />
             <ul className="mt-4 space-y-4">{st.zones.map((z) => <Bar2 key={z.zone} label={z.zone} used={z.baseline} total={z.total} />)}</ul>
             <p className="mt-4 text-footnote text-muted">{bedsFree} of {st.rooms.total} rooms free. Standby resources would be: 8 ventilators, 3 surgical teams (illustrative).</p>
           </Card>
         </div>
       ) : (
         <>
-          <section aria-label="Incident overview" className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
-            <Tile label="Total affected" value={st.total} sub="of 40 expected" />
-            {SEVERITIES.map((s) => <Tile key={s} label={s} value={st.byPriority[s]} sev={s} />)}
-            <Tile label="Awaiting assessment" value={st.awaiting} />
+          <section aria-label="Incident overview" className="grid grid-cols-2 gap-tiles md:grid-cols-4 lg:grid-cols-6">
+            <StatTile compact label="Total affected" value={st.total} hint="of 40 expected" />
+            {SEVERITIES.map((s) => <StatTile compact key={s} label={s} value={st.byPriority[s]} severity={s} />)}
+            <StatTile compact label="Awaiting assessment" value={st.awaiting} />
           </section>
-          <section aria-label="Resources" className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Tile label="Rooms free" value={bedsFree} sub={`of ${st.rooms.total}`} />
-            <Tile label="Overflow patients" value={st.rooms.overflow} sub="in zones that are full" />
-            {st.resources.slice(0, 2).map((r) => <Tile key={r.name} label={`${r.name} free`} value={r.total - r.used} sub={`of ${r.total}`} />)}
+          <section aria-label="Resources" className="grid grid-cols-2 gap-tiles md:grid-cols-4">
+            <StatTile compact label="Rooms free" value={bedsFree} hint={`of ${st.rooms.total}`} />
+            <StatTile compact label="Overflow patients" value={st.rooms.overflow} hint="in zones that are full" />
+            {st.resources.slice(0, 2).map((r) => <StatTile compact key={r.name} label={`${r.name} free`} value={r.total - r.used} hint={`of ${r.total}`} />)}
           </section>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-section lg:grid-cols-2">
             <Card className="min-w-0">
-              <CardHeader title="Severity distribution" description="Casualties arrived so far, by priority." action={<Tag />} />
+              <CardHeader title="Severity distribution" description="Casualties arrived so far, by priority." action={<SimulatedBadge />} />
               {st.total === 0 ? <p className="mt-6 text-callout text-muted">No casualties yet. Advance the clock to start arrivals.</p> :
-                ch(240, <PieChart><Pie data={SEVERITIES.map((s) => ({ name: s, value: st.byPriority[s] })).filter((d) => d.value > 0)} dataKey="value" nameKey="name" innerRadius={50} outerRadius={85} isAnimationActive={false} stroke="var(--surface)">{SEVERITIES.filter((s) => st.byPriority[s] > 0).map((s) => <Cell key={s} fill={chart.severity[s]} />)}</Pie><Tooltip {...tip} /><Legend /></PieChart>)}
+                ch(<PieChart><Pie data={SEVERITIES.map((s) => ({ name: s, value: st.byPriority[s] })).filter((d) => d.value > 0)} dataKey="value" nameKey="name" innerRadius={50} outerRadius={85} isAnimationActive={false} stroke="var(--surface)">{SEVERITIES.filter((s) => st.byPriority[s] > 0).map((s) => <Cell key={s} fill={chart.severity[s]} />)}</Pie><Tooltip {...tip} /><Legend /></PieChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Arrival timeline" description="Arrivals in each 10-minute window and the running total." action={<Tag />} />
-              {ch(240, <AreaChart data={st.timeline} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Legend /><Area type="monotone" dataKey="cumulative" name="Total arrived" stroke={chart.primary} fill={chart.primary} fillOpacity={0.15} isAnimationActive={false} /><Area type="monotone" dataKey="arrivals" name="Per 10 min" stroke={chart.secondary} fill={chart.secondary} fillOpacity={0.15} isAnimationActive={false} /></AreaChart>)}
+              <CardHeader title="Arrival timeline" description="Arrivals in each 10-minute window and the running total." action={<SimulatedBadge />} />
+              {ch(<AreaChart data={st.timeline} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Legend /><Area type="monotone" dataKey="cumulative" name="Total arrived" stroke={chart.primary} fill={chart.primary} fillOpacity={0.15} isAnimationActive={false} /><Area type="monotone" dataKey="arrivals" name="Per 10 min" stroke={chart.secondary} fill={chart.secondary} fillOpacity={0.15} isAnimationActive={false} /></AreaChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Department capacity" description="Rooms in use by zone: normal patients plus incident patients." action={<Tag />} />
-              {ch(240, <BarChart data={st.zones} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="zone" tick={chart.tick} stroke={chart.axis} /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Legend /><Bar dataKey="baseline" name="Normal patients" stackId="a" fill={chart.secondary} isAnimationActive={false} /><Bar dataKey="mci" name="Incident patients" stackId="a" fill={chart.primary} isAnimationActive={false} /><Bar dataKey="free" name="Free" stackId="a" fill="var(--sunken)" isAnimationActive={false} /></BarChart>)}
+              <CardHeader title="Department capacity" description="Rooms in use by zone: normal patients plus incident patients." action={<SimulatedBadge />} />
+              {ch(<BarChart data={st.zones} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="zone" tick={chart.tick} stroke={chart.axis} /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Legend /><Bar dataKey="baseline" name="Normal patients" stackId="a" fill={chart.secondary} isAnimationActive={false} /><Bar dataKey="mci" name="Incident patients" stackId="a" fill={chart.primary} isAnimationActive={false} /><Bar dataKey="free" name="Free" stackId="a" fill="var(--sunken)" isAnimationActive={false} /></BarChart>)}
               {st.rooms.overflow > 0 && <p className="mt-2 text-footnote font-medium text-ink">{st.rooms.overflow} {st.rooms.overflow === 1 ? 'patient is' : 'patients are'} over room capacity and need overflow space.</p>}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Resource utilisation" description="Specialist resources and room use." action={<Tag />} />
+              <CardHeader title="Resource utilisation" description="Specialist resources and room use." action={<SimulatedBadge />} />
               <ul className="mt-4 space-y-4">
                 <Bar2 label="Treatment rooms" used={st.rooms.used} total={st.rooms.total} />
                 {st.resources.map((r) => <Bar2 key={r.name} label={r.name} used={r.used} total={r.total} />)}
@@ -151,12 +138,12 @@ export function MciPage() {
               <p className="mt-4 text-footnote text-muted">Resource totals are illustrative, not real hospital stock.</p>
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Patient workflow status" description="Where the incident patients are now." action={<Tag />} />
+              <CardHeader title="Patient workflow status" description="Where the incident patients are now." action={<SimulatedBadge />} />
               <ul className="mt-4 space-y-3">{STAGE.map(([k, l]) => <Bar2 key={k} label={l} used={st.stages[k]} total={Math.max(1, st.total)} />)}</ul>
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Incident activity log" description="Newest first. Staff actions and simulated milestones." action={<Tag />} />
-              <ol className="mt-4 max-h-[300px] space-y-3 overflow-y-auto pr-1" aria-label="Incident activity log">
+              <CardHeader title="Incident activity log" description="Newest first. Staff actions and simulated milestones." action={<SimulatedBadge />} />
+              <ol className="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1" aria-label="Incident activity log">
                 {log.map((e) => (
                   <li key={e.id} className="flex gap-3 text-callout">
                     <Activity className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
@@ -166,7 +153,7 @@ export function MciPage() {
               </ol>
             </Card>
           </div>
-          <p className="text-footnote text-muted">All figures on this page come from a fictional exercise. See <Link to="/" className="underline">the overview</Link> for normal operations.</p>
+          <p className="text-footnote text-muted">All figures on this page come from a fictional exercise. See <TextLink to="/" variant="inline">the overview</TextLink> for normal operations.</p>
         </>
       )}
 

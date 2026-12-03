@@ -3,8 +3,10 @@ import { cn } from '@/lib/cn'
 import { FLAG_STYLE } from '@/lib/severity'
 import { ML_STATE_META, SAFETY_DISCLAIMER, type ClinicianDecision, type MlState } from '@/lib/ml'
 import type { Severity } from '@/types/triage'
-import { SeverityBadge } from '@/components/ui'
+import { SeverityBadge, Notice, SimulatedBadge } from '@/components/ui'
 import type { FlagLevel } from '@/types/triage'
+
+const NO_MODEL = 'Produced by a demo generator. There is no trained model.'
 
 const ICON: Record<MlState, { Icon: LucideIcon; level: FlagLevel }> = {
   pending: { Icon: Clock3, level: 'miss' },
@@ -23,12 +25,12 @@ export function MlStateBadge({ state, className }: { state: MlState; className?:
 }
 
 /** Marks anything that comes from the demo generator, not from a model. */
-export function SimulatedTag({ className }: { className?: string }) {
-  return <span className={cn('inline-flex items-center rounded-full border border-dashed border-[var(--line-strong)] px-2.5 py-0.5 text-footnote font-semibold text-muted', className)} title="Produced by a demo generator. There is no trained model.">Simulated</span>
+export function SimulatedTag() {
+  return <SimulatedBadge label="Simulated" title={NO_MODEL} />
 }
 
 export function SafetyDisclaimer({ className }: { className?: string }) {
-  return <p role="note" className={cn('flex items-start gap-3 rounded-md bg-sunken px-4 py-3 text-callout font-medium text-ink', className)}><ShieldAlert className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden="true" />{SAFETY_DISCLAIMER}</p>
+  return <Notice role="note" icon={ShieldAlert} className={cn('font-medium text-ink', className)}>{SAFETY_DISCLAIMER}</Notice>
 }
 
 /** ML predicted category. Always labelled as ML and simulated. */
@@ -42,7 +44,7 @@ export function MlCategoryStacked({ category, state }: { category: Severity; sta
   const { Icon } = ICON[state]
   return (
     <span className="flex flex-col gap-1">
-      <span className="flex flex-wrap items-center gap-x-2"><SeverityBadge level={category} /><span className="text-footnote text-muted" title="Produced by a demo generator. There is no trained model.">Simulated</span></span>
+      <span className="flex flex-wrap items-center gap-x-2"><SeverityBadge level={category} /><span className="text-footnote text-muted" title={NO_MODEL}>Simulated</span></span>
       <span title={ML_STATE_META[state].meaning} className={cn('flex items-start gap-1.5 text-footnote', state === 'completed' ? 'text-muted' : 'font-semibold text-ink')}><Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{ML_STATE_META[state].label}</span>
     </span>
   )

@@ -1,6 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { SearchInput, SeverityBadge } from '@/components/ui'
+import { SearchInput } from '@/components/ui'
+import { LivePriority } from '@/features/patients/PatientPriority'
+import { usePriorityOf } from '@/features/patients/usePriorityOf'
 import { searchEncounters, useDemoData } from '@/data/mock'
 import { ROUTES } from '@/app/routes'
 import { cn } from '@/lib/cn'
@@ -17,7 +19,9 @@ export function GlobalSearch({ autoFocus, onDismiss }: { autoFocus?: boolean; on
   const navigate = useNavigate()
   const { snapshot } = useDemoData()
 
-  const results = useMemo(() => searchEncounters(snapshot, q), [snapshot, q])
+  const priorityOf = usePriorityOf()
+
+  const results = useMemo(() => searchEncounters(snapshot, q, priorityOf), [snapshot, q, priorityOf])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -58,7 +62,7 @@ export function GlobalSearch({ autoFocus, onDismiss }: { autoFocus?: boolean; on
         }}
       />
       {show && (
-        <ul id={listId} role="listbox" aria-label="Patient results" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60dvh)] overflow-y-auto rounded-lg bg-raised p-1.5 shadow-lg">
+        <ul id={listId} role="listbox" aria-label="Patient results" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60dvh)] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-lg">
           {results.length === 0 && <li className="px-3 py-3 text-callout text-muted">No patients match “{q.trim()}”. Try a name or an ID such as DEMO-0100.</li>}
           {results.map((p, i) => (
             <li
@@ -69,13 +73,13 @@ export function GlobalSearch({ autoFocus, onDismiss }: { autoFocus?: boolean; on
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => go(p.id)}
-              className={cn('flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5', i === active && 'bg-sunken')}
+              className={cn('flex cursor-pointer flex-col gap-1 rounded-md px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3', i === active && 'bg-sunken')}
             >
               <span className="min-w-0">
                 <span className="block truncate text-callout font-semibold text-ink">{p.name} · {p.complaint}</span>
                 <span className="num block text-footnote text-muted">{p.id} · age {p.age}</span>
               </span>
-              <SeverityBadge level={p.priority} />
+              <span className="shrink-0 sm:w-28 max-sm:*:flex-row max-sm:*:flex-wrap max-sm:*:items-center max-sm:*:gap-x-2"><LivePriority e={p} /></span>
             </li>
           ))}
         </ul>

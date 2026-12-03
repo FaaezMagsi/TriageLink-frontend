@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { SearchX } from 'lucide-react'
-import { Button, Card, CardHeader, EmptyState, SearchInput, SeverityBadge, StatusLabel, Table, TableWrap, TBody, TD, TH, THead, TR } from '@/components/ui'
+import { Button, Card, CardHeader, EmptyState, SearchInput, StatusLabel, Table, TableWrap, TBody, TD, TH, THead, TR } from '@/components/ui'
 import type { Encounter } from '@/data/mock'
 import { formatClock, formatRelative } from '@/lib/time'
+import { LivePriority } from '@/features/patients/PatientPriority'
 import { PatientQuickView } from './PatientQuickView'
 
 const PAGE = 8
@@ -37,7 +38,7 @@ export function RecentPatients({ rows, now }: { rows: Encounter[]; now: number }
                     <span className="num block text-footnote text-muted">Age {e.age}</span>
                   </TD>
                   <TD className="px-6">{e.complaint}</TD>
-                  <TD className="px-6"><SeverityBadge level={e.priority} /></TD>
+                  <TD className="px-6"><LivePriority e={e} /></TD>
                   <TD className="px-6"><StatusLabel status={e.status} /></TD>
                   <TD className="whitespace-nowrap px-6 md:pr-8"><span className="num block">{formatClock(e.arrivedAt)}</span><span className="block text-footnote text-muted">{formatRelative(now, e.arrivedAt)}</span></TD>
                 </TR>

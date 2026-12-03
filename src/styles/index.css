@@ -14,8 +14,6 @@
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-  --color-separator: var(--separator);
-  --color-border-strong: var(--border);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-control: var(--control);
@@ -43,9 +41,7 @@
   --color-error: var(--error);      --color-error-tint: var(--error-tint);      --color-error-dot: var(--error-dot);
 
   --radius-xs: var(--r-xs);
-  --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
-  --radius-lg: var(--r-lg);
   --radius-xl: var(--r-xl);
   --radius-2xl: var(--r-2xl);
 
@@ -53,32 +49,36 @@
   --shadow-sm: var(--sh-sm);
   --shadow-md: var(--sh-md);
   --shadow-lg: var(--sh-lg);
-  --shadow-primary: var(--sh-primary);
 
-  /* Spacing roles: px-page-x, py-page-y, gap-section, p-card, gap-form, px-row-x, h-nav-row ... */
+  /* Spacing roles: px-page-x, py-page-y, gap-section, gap-tiles, p-card, px-row-x, h-nav-row, h-chart ... */
   --spacing-page-x: var(--space-page-x);
   --spacing-page-y: var(--space-page-y);
   --spacing-section: var(--space-section);
+  --spacing-tiles: var(--space-tiles);
   --spacing-card: var(--space-card);
-  --spacing-card-lg: var(--space-card-lg);
-  --spacing-form: var(--space-form);
   --spacing-row-x: var(--space-row-x);
   --spacing-row-y: var(--space-row-y);
   --spacing-nav-row: var(--space-nav-row);
   --spacing-nav-gap: var(--space-nav-gap);
   --spacing-tabbar: var(--space-tabbar);
+  --spacing-chart: var(--size-chart);
+  --spacing-chart-sm: var(--size-chart-sm);
+
+  /* Wide-screen steps, above Tailwind's own: wide: 1400 px (desk monitor) · ultra: 1800 px (every table column) */
+  --breakpoint-wide: 87.5rem;
+  --breakpoint-ultra: 112.5rem;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", system-ui, sans-serif;
 
   /* Type scale. Names follow Apple's; sizes come from tokens.css.
-     largetitle/value 36 · title1 page 28 · title2 section 22 · title3 card 18 · headline 16/600 ·
+     largetitle (page heading)/value 36 · title1 secondary 28 · title2 section 22 · title3 card 18 · headline 16/600 ·
      body 16 · callout supporting 15 · footnote label 13 · caption meta 12 */
   --text-largetitle: var(--fs-display);   --text-largetitle--line-height: 1.1;   --text-largetitle--letter-spacing: -0.03em;  --text-largetitle--font-weight: 600;
-  --text-value: var(--fs-value);          --text-value--line-height: 1;          --text-value--letter-spacing: -0.03em;       --text-value--font-weight: 600;
-  --text-title1: var(--fs-page);          --text-title1--line-height: 1.15;      --text-title1--letter-spacing: -0.025em;     --text-title1--font-weight: 600;
+  --text-value: var(--fs-display);          --text-value--line-height: 1;          --text-value--letter-spacing: -0.03em;       --text-value--font-weight: 600;
+  --text-title1: var(--fs-title1);          --text-title1--line-height: 1.15;      --text-title1--letter-spacing: -0.025em;     --text-title1--font-weight: 600;
   --text-title2: var(--fs-section);       --text-title2--line-height: 1.2;       --text-title2--letter-spacing: -0.02em;      --text-title2--font-weight: 600;
   --text-title3: var(--fs-card);          --text-title3--line-height: 1.25;      --text-title3--letter-spacing: -0.015em;     --text-title3--font-weight: 600;
-  --text-headline: var(--fs-headline);    --text-headline--line-height: 1.35;    --text-headline--letter-spacing: -0.012em;   --text-headline--font-weight: 600;
+  --text-headline: var(--fs-body);    --text-headline--line-height: 1.35;    --text-headline--letter-spacing: -0.012em;   --text-headline--font-weight: 600;
   --text-body: var(--fs-body);            --text-body--line-height: 1.5;         --text-body--letter-spacing: -0.01em;
   --text-callout: var(--fs-supporting);   --text-callout--line-height: 1.45;     --text-callout--letter-spacing: -0.008em;
   --text-footnote: var(--fs-label);       --text-footnote--line-height: 1.4;
@@ -102,17 +102,6 @@
     font-feature-settings: "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-  }
-  /* The canvas glow lives on its own fixed layer. A fixed background on the body is repainted on every scroll
-     frame, which is slow on weak devices; a separate layer is composited once and never repainted. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: var(--canvas-glow);
-    transform: translateZ(0);
   }
   button { font: inherit; cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -289,16 +278,15 @@
     background:
       linear-gradient(var(--field-fill), var(--field-fill)) padding-box,
       linear-gradient(180deg, var(--field-top), var(--field-bottom)) border-box;
-    box-shadow: inset 0 1px 2px var(--field-inset), 0 1px 0 var(--field-lift);
     transition: box-shadow var(--dur-base) var(--ease-ios);
   }
   .field:hover:not(:disabled) { --field-top: var(--field-top-hover); --field-bottom: var(--field-bottom-hover); }
   .field:focus-visible, .field[aria-expanded="true"] {
     outline: none;
     --field-top: var(--accent); --field-bottom: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-tint-hover), inset 0 1px 2px var(--field-inset);
+    box-shadow: 0 0 0 4px var(--accent-tint-hover);
   }
-  .field:disabled { --field-fill: var(--sunken); --field-top: var(--separator); --field-bottom: var(--separator); box-shadow: none; }
+  .field:disabled { --field-fill: var(--sunken); --field-top: var(--line); --field-bottom: var(--line); box-shadow: none; }
   .field[aria-invalid="true"] {
     --field-fill: color-mix(in srgb, var(--error) 7%, var(--surface));
     --field-top: var(--error); --field-bottom: var(--error);
@@ -308,13 +296,13 @@
     .field:focus-visible, .field[aria-expanded="true"] { outline: 2px solid Highlight; outline-offset: 1px; border-color: Highlight; }
   }
 
-  /* THE TOP BAR. A floating frosted island: translucent fill with a soft coloured sheen, a gradient hairline edge
+  /* THE TOP BAR. A floating frosted island: translucent fill, a gradient hairline edge
      (bright on top, faint below) drawn with a mask so it stays crisp over any content, and a shadow that deepens
      once the page scrolls under it. Falls back to a solid surface when transparency is reduced. */
   .island {
     position: relative;
     border-radius: var(--r-xl);
-    background: radial-gradient(560px 110px at 16% 0%, var(--island-sheen), transparent 70%), var(--island-fill);
+    background: var(--island-fill);
     -webkit-backdrop-filter: blur(28px) saturate(1.8);
     backdrop-filter: blur(28px) saturate(1.8);
     box-shadow: var(--island-shadow);
@@ -344,18 +332,16 @@
   /* A recessed well that groups the bar's round icon buttons. */
   .cluster {
     background: color-mix(in srgb, var(--sunken) 72%, transparent);
-    box-shadow: inset 0 0 0 1px var(--separator), inset 0 1px 2px var(--field-inset);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   /* INSET GROUPED LIST, as in iOS Settings: one rounded group, rows inside it, hairlines that start at the text. */
   .inset-list { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--sh-md); overflow: hidden; }
   .inset-list > * { position: relative; }
-  .inset-list > * + *::before { content: ''; position: absolute; z-index: 1; top: 0; left: 1rem; right: 0; height: 1px; background: var(--separator); }
+  .inset-list > * + *::before { content: ''; position: absolute; z-index: 1; top: 0; left: 1rem; right: 0; height: 1px; background: var(--line); }
 
-  /* The main action carries a soft metal sheen. Colour and gradient both come from tokens. */
-  .bg-primary { background-image: var(--grad-primary); }
+  /* The main action darkens under the pointer. */
   button.bg-primary:hover:not(:disabled), a.bg-primary:hover { background-color: var(--primary-hover); }
-  @media (forced-colors: active) { .bg-primary { background-image: none; } }
 
   /* Dim to focus: the scrim under a modal task also softly blurs the page behind it. */
   .scrim { background: var(--overlay); }

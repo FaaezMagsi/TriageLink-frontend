@@ -17,16 +17,19 @@ interface Props {
   refreshing: boolean
   onRefresh: () => void
   updatedAt: number
+  /** How far the demo clock is ahead of real time, in milliseconds. */
+  ahead: number
 }
 
-export function DashboardToolbar({ range, onRange, priority, onPriority, refreshing, onRefresh, updatedAt }: Props) {
+export function DashboardToolbar({ range, onRange, priority, onPriority, refreshing, onRefresh, updatedAt, ahead }: Props) {
+  const aheadMin = Math.round(ahead / 60_000)
   return (
     <section aria-label="Dashboard filters" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <SegmentedControl label="Date range" options={RANGE_LABELS} value={toLabel(range)} onChange={(l) => onRange(toKey(l))} className="w-full sm:w-[22rem]" />
         <div className="flex items-center gap-4">
           <p className="text-footnote text-muted" aria-live="polite">
-            {refreshing ? 'Refreshing…' : <>Updated <span className="num font-semibold text-ink-2">{formatClock(updatedAt)}</span> · simulated</>}
+            {refreshing ? 'Refreshing…' : <>Updated <span className="num font-semibold text-ink-2">{formatClock(updatedAt)}</span> · simulated{aheadMin > 0 && ` · ${aheadMin} min ahead of real time`}</>}
           </p>
           <Button variant="secondary" size="sm" onClick={onRefresh} disabled={refreshing} leftIcon={refreshing ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-4" aria-hidden="true" />}>
             Refresh

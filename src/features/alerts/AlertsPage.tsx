@@ -2,10 +2,9 @@ import { useRef, useState } from 'react'
 import { useFlipList } from '@/hooks/useFlipList'
 import { useLeavingAlerts } from './useLeavingAlerts'
 import { ResolvedOverlay } from './ResolvedOverlay'
-import { Link } from 'react-router-dom'
 import { BellRing, CheckCheck, CircleCheck, ClipboardList, Eye, Gauge, HelpCircle, History, ShieldQuestion, SirenIcon, TrendingUp, type LucideIcon } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, CardHeader, Chip, EmptyState, Field, Modal, PageHeader, PrimaryButton, Select, SeverityBadge, SimulatedBadge, Textarea, SwipeActions, type SwipeAction } from '@/components/ui'
+import { Button, Card, CardHeader, Chip, EmptyState, Field, Modal, PageHeader, PrimaryButton, Select, SeverityBadge, SimulatedBadge, Textarea, SwipeActions, type SwipeAction, StatTile, LinkButton, TextLink } from '@/components/ui'
 import { ALERT_KINDS, ALERT_LABEL, isDataAlert, type AlertKind, type AlertStatus, type CenterAlert } from '@/data/mock/alerts-center'
 import { useDemoData } from '@/data/mock'
 import { formatClock, formatDay, formatRelative } from '@/lib/time'
@@ -46,7 +45,7 @@ function AlertCard({ a, now, leaving, onResolving, onGone }: { a: CenterAlert; n
   const Icon = KIND_ICON[a.kind]
   const act = ACTION[a.kind]
   const swipe: SwipeAction[] = [
-    ...(a.status === 'open' ? [{ label: 'Acknowledge', Icon: CheckCheck, onSelect: () => acknowledge(a.id), className: 'bg-sunken text-ink' }] : []),
+    ...(a.status === 'open' ? [{ label: 'Acknowledge', Icon: CheckCheck, onSelect: () => acknowledge(a), className: 'bg-sunken text-ink' }] : []),
     // Resolving still asks for a note, so a swipe can never close an alert by accident.
     ...(a.status !== 'resolved' && !isDataAlert(a.kind) ? [{ label: 'Resolve', Icon: CircleCheck, onSelect: () => setModal(true), className: 'bg-primary text-primary-ink' }] : []),
   ]
@@ -60,7 +59,7 @@ function AlertCard({ a, now, leaving, onResolving, onGone }: { a: CenterAlert; n
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sunken text-ink-2"><Icon className="size-5" aria-hidden="true" /></span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><SeverityBadge level={a.severity} /><p className="text-headline text-ink">{ALERT_LABEL[a.kind]}</p></div>
-            <p className="mt-1 text-callout text-ink-2"><Link to={`/patients/${encodeURIComponent(a.patientId)}`} className="font-semibold text-ink hover:underline">{a.name}</Link> <span className="num text-muted">{a.patientId}</span></p>
+            <p className="mt-1 text-callout text-ink-2"><TextLink to={`/patients/${encodeURIComponent(a.patientId)}`}>{a.name}</TextLink> <span className="num text-muted">{a.patientId}</span></p>
             <p className="mt-2 text-callout text-ink">{a.description}</p>
           </div>
         </div>
@@ -74,15 +73,15 @@ function AlertCard({ a, now, leaving, onResolving, onGone }: { a: CenterAlert; n
         <div><dt className="text-muted">{a.status === 'resolved' ? 'Resolved' : 'Current status'}</dt><dd className="font-medium text-ink">{a.status === 'resolved' && a.resolvedAt ? when(a.resolvedAt) : STATUS_LABEL[a.status]}</dd></div>
       </dl>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Link to={act.to(a.patientId)} className="inline-flex h-10 items-center rounded-md bg-primary px-5 text-callout font-semibold text-primary-ink hover:opacity-90">{act.label}</Link>
-        {a.status === 'open' && <Button variant="secondary" size="sm" onClick={() => acknowledge(a.id)} leftIcon={<CheckCheck className="size-4" />}>Acknowledge</Button>}
+        <LinkButton to={act.to(a.patientId)} size="sm">{act.label}</LinkButton>
+        {a.status === 'open' && <Button variant="secondary" size="sm" onClick={() => acknowledge(a)} leftIcon={<CheckCheck className="size-4" />}>Acknowledge</Button>}
         {a.status !== 'resolved' && !isDataAlert(a.kind) && <Button variant="secondary" size="sm" onClick={() => setModal(true)}>Resolve</Button>}
         {a.status !== 'resolved' && isDataAlert(a.kind) && <span className="text-footnote text-muted">Closes when the values are verified, corrected or reviewed.</span>}
       </div>
       </div>
       </SwipeActions>
       {leaving && <ResolvedOverlay row={row} onGone={onGone} />}
-      {modal && <ResolveModal alert={a} onClose={() => setModal(false)} onResolve={(n) => { onResolving(); resolve(a.id, n); setModal(false) }} />}
+      {modal && <ResolveModal alert={a} onClose={() => setModal(false)} onResolve={(n) => { onResolving(); resolve(a, n); setModal(false) }} />}
     </li>
   )
 }
@@ -111,9 +110,9 @@ export function AlertsPage() {
   return (
     <Page>
       <PageHeader title="Critical Alerts" description="Alerts from the last 24 hours that need a person to look." badge={<SimulatedBadge />} />
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-tiles lg:grid-cols-4">
         {([['Active alerts', active.length, 'not resolved'], ['Critical', active.filter((a) => a.severity === 'Critical').length, 'active'], ['Not yet acknowledged', unack, 'open'], ['Resolved', all.length - active.length, 'last 24 hours']] as const).map(([l, n, h]) => (
-          <Card key={l} padding="md"><p className="text-callout text-muted">{l}</p><p className="num mt-2 text-largetitle text-ink">{n}</p><p className="mt-1 text-footnote text-muted">{h}</p></Card>
+          <StatTile key={l} label={l} value={n} hint={h} />
         ))}
       </div>
 
@@ -133,7 +132,7 @@ export function AlertsPage() {
         </>
       )}
 
-      <Card padding="lg">
+      <Card>
         <CardHeader title="Alert history" description="Latest events across all alerts, including actions taken in this session." action={<History className="size-5 text-muted" aria-hidden="true" />} />
         <ol className="flex flex-col gap-4 border-l-2 border-line pl-5" aria-label="Alert history">
           {history.map((h) => (

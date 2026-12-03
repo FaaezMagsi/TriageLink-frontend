@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useAppNavigate } from '@/app/view-transition'
 import { ChevronRight, CircleCheck } from 'lucide-react'
-import { Card, CardHeader, SeverityBadge } from '@/components/ui'
+import { Card, CardHeader, Notice } from '@/components/ui'
+import { LivePriority } from '@/features/patients/PatientPriority'
 import { useDemoData, type AlertSummary } from '@/data/mock'
 import { ROUTES } from '@/app/routes'
 import { SEVERITY_STYLE } from '@/lib/severity'
@@ -24,14 +25,14 @@ export function NeedsAttention({ summary }: { summary: AlertSummary }) {
   const overlap = groups.reduce((sum, [n]) => sum + n, 0) > list.length
   const summaryLine = `${list.length} ${list.length === 1 ? 'patient' : 'patients'}: ${groups.map(([n, label]) => `${n} ${label}`).join(', ')}.${overlap ? ' Some are in more than one group.' : ''}`
   return (
-    <Card padding="lg" className="h-full">
+    <Card className="h-full">
       <CardHeader title="Needs attention" description={list.length ? summaryLine : 'Nothing urgent right now.'} />
       {list.length === 0 ? (
-        <p className="flex items-center gap-3 rounded-md bg-sunken px-4 py-4 text-callout text-muted"><CircleCheck className="size-5 text-low" aria-hidden="true" />No active alerts for this view.</p>
+        <Notice icon={CircleCheck} iconClassName="text-low" className="text-muted">No active alerts for this view.</Notice>
       ) : (
         <ul className="-mx-2 flex flex-col">
           {visible.map((a) => (
-            <li key={a.key} data-hero-row={a.patientId} className="border-t border-separator first:border-t-0">
+            <li key={a.key} data-hero-row={a.patientId} className="border-t border-line first:border-t-0">
               <button
                 type="button"
                 onClick={(ev) => navigate(ROUTES.patientDetails.path.replace(':id', a.patientId), ev.currentTarget)}
@@ -40,7 +41,7 @@ export function NeedsAttention({ summary }: { summary: AlertSummary }) {
                 <span aria-hidden="true" className={cn('absolute inset-y-3 left-0 w-[3px] rounded-full', SEVERITY_STYLE[a.priority].dot)} />
                 <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
                   <span className="flex items-center justify-between gap-3 sm:contents">
-                    <span data-hero="priority" className="inline-flex w-24 shrink-0"><SeverityBadge level={a.priority} /></span>
+                    <span className="min-w-0 sm:w-28 sm:shrink-0 max-sm:*:flex-row max-sm:*:flex-wrap max-sm:*:items-center max-sm:*:gap-x-2"><LivePriority e={a.encounter} hero="source" /></span>
                     <span className="num whitespace-nowrap text-footnote text-muted sm:hidden">{formatRelative(snapshot.now, a.at)}</span>
                   </span>
                   <span className="min-w-0 flex-1">

@@ -3,6 +3,8 @@ import { useRevealOnce } from '@/hooks/useRevealOnce'
 import { Card, CardHeader, SeverityMark } from '@/components/ui'
 import type { roomMap } from '@/data/mock'
 import { ROUTES } from '@/app/routes'
+import { useTriageResolver } from '@/features/ml/useMl'
+import { listPriority, priorityWords } from '@/features/patients/list-priority'
 import { SEVERITIES } from '@/types/triage'
 import { cn } from '@/lib/cn'
 
@@ -18,10 +20,11 @@ const columns = (total: number) => (total <= 6 ? total : Math.ceil(total / 2))
 export function RoomMap({ zones }: { zones: Zones }) {
   const navigate = useAppNavigate()
   const { ref, className } = useRevealOnce('rooms')
+  const resolve = useTriageResolver()
   const occupied = zones.reduce((a, z) => a + z.occupied, 0)
   const total = zones.reduce((a, z) => a + z.total, 0)
   return (
-    <Card id="rooms" padding="lg" className="h-full scroll-mt-28">
+    <Card id="rooms" className="h-full scroll-mt-28">
       <CardHeader title="Rooms" description={`${occupied} of ${total} in use right now.`} />
       <div ref={ref} className={cn('flex flex-col gap-7', className)}>
         {zones.map((z) => {
@@ -36,32 +39,36 @@ export function RoomMap({ zones }: { zones: Zones }) {
                 <div className="draw-bar h-full rounded-full bg-ink-2 transition-[width] duration-700 ease-[var(--ease-ios)]" style={{ width: `${pct}%` }} />
               </div>
               <ul className="grid w-max gap-2.5" style={{ gridTemplateColumns: `repeat(${columns(z.total)}, 2rem)` }}>
-                {z.slots.map((e, i) => (
+                {z.slots.map((e, i) => {
+                  const view = e && resolve(e)
+                  return (
                   <li key={i}>
-                    {e ? (
+                    {e && view ? (
                       <button
                         type="button"
-                        aria-label={`${z.zone} room ${i + 1}: ${e.name}, ${e.priority}`}
-                        title={`${e.name} · ${e.priority}`}
+                        aria-label={`${z.zone} room ${i + 1}: ${e.name}, ${priorityWords(view, e)}`}
+                        title={`${e.name} · ${priorityWords(view, e)}`}
                         onClick={(ev) => navigate(ROUTES.patientDetails.path.replace(':id', e.id), ev.currentTarget)}
-                        className="grid size-8 place-items-center rounded-lg bg-[var(--room-tile)] transition-transform hover:scale-110"
+                        className="grid size-8 place-items-center rounded-xl bg-[var(--room-tile)] transition-transform hover:scale-110"
                       >
-                        <SeverityMark level={e.priority} size="sm" unlit={UNLIT} />
+                        <SeverityMark level={listPriority(view, e)!} size="sm" unlit={UNLIT} />
                       </button>
                     ) : (
-                      <span role="img" aria-label={`${z.zone} room ${i + 1}: free`} className="block size-8 rounded-lg border-2 border-dashed border-faint" />
+                      <span role="img" aria-label={`${z.zone} room ${i + 1}: free`} className="block size-8 rounded-xl border-2 border-dashed border-faint" />
                     )}
                   </li>
-                ))}
+                  )
+                })}
               </ul>
             </div>
           )
         })}
       </div>
-      <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-separator pt-4 text-footnote text-muted">
+      <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-footnote text-muted">
         {SEVERITIES.map((s) => <li key={s} className="flex items-center gap-2"><span className="grid size-6 place-items-center rounded-md bg-[var(--room-tile)]"><SeverityMark level={s} size="sm" unlit={UNLIT} /></span>{s}</li>)}
         <li className="flex items-center gap-2"><span className="size-6 rounded-md border-2 border-dashed border-faint" aria-hidden="true" />Free</li>
       </ul>
+      <p className="mt-3 text-footnote text-muted">Marks show the confirmed priority, otherwise the simulated ML category. With neither, the patient is held at High.</p>
     </Card>
   )
 }

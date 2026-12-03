@@ -7,8 +7,8 @@
    │            └ --surface      elevated surface (cards)      --raised  floating surface (menus, modals)
    ├ Text       ┬ --ink          primary      --ink-2  secondary      --muted  metadata / hints
    │            └ --faint        decorative only (chevrons, idle dots). Never use for text.
-   ├ Lines      ┬ --separator    hairline between rows and sections
-   │            ├ --border       outline of cards and quiet containers
+   ├ Lines      ┬ --line         hairline between rows and sections
+   │            ├ --line-strong  outline of cards and quiet containers
    │            └ --control      boundary of interactive controls (>= 3:1, WCAG 1.4.11)
    ├ Accent     ┬ --primary      the one main action          --accent  aubergine accent
    │            └ --focus        keyboard focus indicator (>= 3:1 on every surface)
@@ -27,8 +27,6 @@
   --surface: #ffffff;
   --raised: #ffffff;
   --overlay: rgb(0 0 0 / 0.38);
-  /* A soft pearl sheen across the canvas. Sits on top of --bg. */
-  --canvas-glow: none;
 
   /* ── Text (contrast on --surface / --bg / --sunken) ─────── */
   --ink: #1c1c1e;      /* 17.0 / 13.4 / 11.8 */
@@ -39,17 +37,15 @@
   --room-tile: #1c1c1e; /* ground for priority bars in the room map */
 
   /* ── Lines ──────────────────────────────────────────────── */
-  --separator: #e5e5ea;
-  --border: #d1d1d6;
+  --line: #e5e5ea;
+  --line-strong: #d1d1d6;
   --control: #6e6e73;  /* 5.0 on --surface, 3.6 on --sunken */
 
   /* ── Interactive ────────────────────────────────────────── */
-  /* Aubergine: the one main action, selection and links (11:1 on white). The gradient gives the button a soft sheen. */
+  /* Aubergine: the one main action, selection and links (11:1 on white). */
   --primary: #54274f;
   --primary-hover: #431e3f;
   --primary-ink: #ffffff;
-  --grad-primary: none;
-  --grad-primary-hover: none;
   --accent: #6a2f64;
   --accent-ink: #5e2b59;
   --accent-tint: rgb(94 43 89 / 0.08);
@@ -57,9 +53,8 @@
   --accent-tint-active: rgb(94 43 89 / 0.19);
   --focus: #6a2f64;
 
-  /* ── Floating top bar: frosted glass with a lit edge and a long soft shadow ── */
+  /* ── Floating top bar: frosted glass with a lit edge and a soft shadow ── */
   --island-fill: color-mix(in srgb, var(--surface) 68%, transparent);
-  --island-sheen: transparent;
   --island-edge-top: rgb(255 255 255 / 0.95);
   --island-edge-bottom: rgb(0 0 0 / 0.1);
   --island-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
@@ -71,8 +66,6 @@
   --field-bottom: rgb(60 60 67 / 0.48);
   --field-top-hover: rgb(60 60 67 / 0.5);
   --field-bottom-hover: rgb(60 60 67 / 0.64);
-  --field-inset: transparent;
-  --field-lift: transparent;
   --field-edge: rgb(60 60 67 / 0.5);
 
   /* ── Severity: clinical priority only. fg = text, tint = soft fill, dot = system colour ── */
@@ -103,12 +96,11 @@
   /* Priority colours for charts: the same hues, a little softer, so large areas of colour sit well on the palette. */
   --chart-low: #5db97c; --chart-mod: #e4bd4f; --chart-high: #e9964a; --chart-crit: #e0605a;
 
-  /* ── Elevation: hairline + a lit top edge + soft depth. xs/sm = flat, md = card, lg = floating ── */
+  /* ── Elevation: hairline + soft depth. xs/sm = flat, md = card, lg = floating ── */
   --sh-xs: 0 0 0 1px rgb(0 0 0 / 0.05);
   --sh-sm: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.04);
   --sh-md: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.04);
   --sh-lg: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.14);
-  --sh-primary: none;
 
   /* ── Glass: only the sticky bars that float over scrolling content ── */
   --glass: color-mix(in srgb, var(--bg) 78%, transparent);
@@ -116,50 +108,46 @@
 
   /* ── Shape ──────────────────────────────────────────────── */
   --r-xs: 6px;    /* tags, kbd */
-  --r-sm: 10px;    /* small controls */
-  --r-md: 10px;   /* fields, menu items */
-  --r-lg: 18px;   /* popovers, menus */
-  --r-xl: 18px;   /* cards */
+  --r-md: 10px;   /* small controls, fields, menu items */
+  --r-xl: 18px;   /* cards, popovers, menus */
   --r-2xl: 28px;  /* modals */
 
   /* ── Type scale (px at 16px root). Weights: 400 body, 500 UI, 600 headings and buttons ── */
-  --fs-display: 2.25rem;    /* 36  login hero, key figures */
-  --fs-page: 1.75rem;       /* 28  page heading */
+  --fs-display: 2.25rem;    /* 36  page heading, login hero, key figures */
+  --fs-title1: 1.75rem;     /* 28  secondary title, figures on compact tiles */
   --fs-section: 1.375rem;   /* 22  section heading, dialog title */
   --fs-card: 1.125rem;      /* 18  card heading */
-  --fs-headline: 1rem;      /* 16  emphasised line (600) */
-  --fs-body: 1rem;          /* 16  body */
+  --fs-body: 1rem;          /* 16  body, and the emphasised line at 600 */
   --fs-supporting: 0.9375rem; /* 15  supporting text, table cells */
   --fs-label: 0.8125rem;    /* 13  labels, hints */
   --fs-meta: 0.75rem;       /* 12  metadata, captions */
-  --fs-value: 2.25rem;      /* 36  primary values (counts, KPIs) */
 
   /* ── Spacing: named roles on a 4 px grid ────────────────── */
   --space-page-x: 1rem;
   --space-page-y: 1.5rem;
   --space-section: 1.5rem;     /* between sections on a page */
-  --space-card: 1rem;       /* card padding */
-  --space-card-lg: 1rem;
-  --space-form: 1.25rem;       /* between fields */
+  --space-tiles: 0.75rem;      /* between figure tiles in a grid */
+  --space-card: 1rem;          /* card padding */
   --space-row-x: 0.75rem;      /* table cell padding. Override per table for density */
   --space-row-y: 0.75rem;
   --space-nav-row: 2.5rem;     /* sidebar item height: 40 on a pointer, 44 on touch */
   --space-nav-gap: 0.125rem;
   --space-tabbar: calc(4rem + env(safe-area-inset-bottom, 0px)); /* phone tab bar. 0 from 768 px up */
 
+  /* ── Sizes ──────────────────────────────────────────────── */
+  /* Controls come in three heights: 36 small, 44 standard, 48 large. A small one grows to 44 on touch.
+     Rows inside a menu are 40, again 44 on touch. */
+  --size-chart: 16rem;         /* a chart in a card */
+  --size-chart-sm: 14rem;      /* a round chart beside its legend */
+
   /* ── Motion ─────────────────────────────────────────────── */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
-  --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 380ms;
-
-  /* ── Legacy names kept so existing screens keep working ── */
-  --line: var(--separator);
-  --line-strong: var(--border);
 }
 
 @media (min-width: 640px) {
-  :root { --space-page-x: 1.5rem; --space-card: 1.5rem; --space-card-lg: 1.5rem; }
+  :root { --space-page-x: 1.5rem; --space-tiles: 1rem; --space-card: 1.5rem; }
 }
 @media (min-width: 768px) {
   :root { --space-page-y: 2rem; --space-section: 2rem; --space-tabbar: 0px; }
@@ -175,13 +163,12 @@
 }
 
 .dark {
-  /* Dark plum: a warm aubergine-black canvas with a faint orchid glow, then raised plum-greys */
+  /* Neutral black canvas and grey raised surfaces, as on iOS. Aubergine stays the tint. */
   --bg: #000000;
   --sunken: #2c2c2e;
   --surface: #1c1c1e;
   --raised: #2c2c2e;
   --overlay: rgb(0 0 0 / 0.62);
-  --canvas-glow: none;
 
   --ink: #f2f2f7;
   --ink-2: #d1d1d6;
@@ -189,15 +176,13 @@
   --faint: #8e8e93;
   --room-tile: #2c2c2e;
 
-  --separator: #2f2f31;
-  --border: #48484a;
+  --line: #2f2f31;
+  --line-strong: #48484a;
   --control: #98989f;  /* >= 3:1 on surface, sunken and raised */
 
   --primary: #d7a3d1;
   --primary-hover: #e5bce0;
   --primary-ink: #2a0f27;
-  --grad-primary: none;
-  --grad-primary-hover: none;
   --accent: #d7a3d1;
   --accent-ink: #e3b6de;
   --accent-tint: rgb(215 163 209 / 0.14);
@@ -206,7 +191,6 @@
   --focus: #e3b6de;
 
   --island-fill: color-mix(in srgb, var(--surface) 62%, transparent);
-  --island-sheen: transparent;
   --island-edge-top: rgb(255 255 255 / 0.14);
   --island-edge-bottom: rgb(255 255 255 / 0.05);
   --island-shadow: none;
@@ -216,8 +200,6 @@
   --field-bottom: rgb(235 235 245 / 0.24);
   --field-top-hover: rgb(235 235 245 / 0.44);
   --field-bottom-hover: rgb(235 235 245 / 0.4);
-  --field-inset: transparent;
-  --field-lift: transparent;
   --field-edge: rgb(235 235 245 / 0.4);
 
   --crit: #ff7a72;  --crit-tint: rgb(255 69 58 / 0.18);   --crit-dot: #ff453a;
@@ -235,12 +217,11 @@
   --chart-axis: #a1a1a8;
   --chart-low: #62c985; --chart-mod: #ebc95a; --chart-high: #f0a158; --chart-crit: #ee6f68;
 
-  /* Dark surfaces separate by lightness; a hairline and a warm lit top edge keep them crisp */
+  /* Dark surfaces separate by lightness; a hairline keeps them crisp */
   --sh-xs: 0 0 0 1px rgb(255 255 255 / 0.07);
   --sh-sm: 0 0 0 1px rgb(255 255 255 / 0.06);
   --sh-md: 0 0 0 1px rgb(255 255 255 / 0.05);
   --sh-lg: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px rgb(0 0 0 / 0.6);
-  --sh-primary: none;
 }
 
 /* Increase Contrast: stronger text and boundaries, no tinted dependence */
@@ -248,8 +229,8 @@
   :root {
     --muted: #4a3f4b;
     --ink-2: #2c222d;
-    --separator: #8a7f8b;
-    --border: #6f6470;
+    --line: #8a7f8b;
+    --line-strong: #6f6470;
     --control: #4a3f4b;
     --faint: #6f6470;
     --accent-tint: rgb(94 43 89 / 0.16);
@@ -261,8 +242,8 @@
   .dark {
     --muted: #d8cdd7;
     --ink-2: #eae0e9;
-    --separator: #7a6f79;
-    --border: #978a96;
+    --line: #7a6f79;
+    --line-strong: #978a96;
     --control: #bcb0bb;
     --faint: #ae9fad;
     --accent-tint: rgb(215 163 209 / 0.22);

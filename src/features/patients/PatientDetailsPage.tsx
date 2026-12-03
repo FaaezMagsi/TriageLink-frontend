@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, UserRoundX } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, EmptyState, StatusLabel, TabPanel, Tabs, type TabItem } from '@/components/ui'
+import { Button, Card, EmptyState, StatusLabel, TabPanel, Tabs, type TabItem, LinkButton } from '@/components/ui'
 import { buildRecord, findEncounter, useDemoData } from '@/data/mock'
 import { isActive } from '@/data/mock/selectors'
 import { useTriage } from '@/features/ml/useMl'
@@ -72,7 +72,7 @@ export function PatientDetailsPage() {
             <PatientPriority view={triage!} active={isActive(e)} size="lg" hero="target" />
             <StatusLabel status={e.status} className="text-headline" />
             <PatientDataFlag summary={summary} />
-            <Link to={`/ml-triage/${encodeURIComponent(e.id)}`} className="rounded-full bg-sunken px-4 py-2 text-callout font-semibold text-ink hover:bg-line">ML assessment</Link>
+            <LinkButton to={`/ml-triage/${encodeURIComponent(e.id)}`} variant="ghost" size="sm">ML assessment</LinkButton>
             <span className="text-callout text-muted">{e.doctor ?? 'No doctor assigned'}</span>
           </div>
         </header>
@@ -80,7 +80,7 @@ export function PatientDetailsPage() {
       </div>
       <PatientValidationBanner summary={summary} to={`${ROUTES.patients.path}/${encodeURIComponent(e.id)}?tab=quality`} />
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-section">
         <Tabs tabs={TABS.map((t) => (t.id === 'quality' && summary.open > 0 ? { ...t, label: `Data Quality (${summary.open})` } : t))} value={tab} onChange={setTab} label="Patient record sections" idBase="patient" />
         <TabPanel idBase="patient" id="overview" active={tab === 'overview'}><OverviewTab r={record} now={snapshot.now} issues={issues} view={triage!} /></TabPanel>
         <TabPanel idBase="patient" id="initial" active={tab === 'initial'}><InitialAssessmentTab r={record} issues={issues} /></TabPanel>

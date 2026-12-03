@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn'
 import { ROUTES, isNavActive } from '@/app/routes'
 import { Icon as Glyph } from '@/components/ui'
 import { criticalCount, useDemoData } from '@/data/mock'
+import { usePriorityOf } from '@/features/patients/usePriorityOf'
 
 /** The four sections used most during a shift. Single-word labels keep the bar legible (tab-bars.md).
  *  Everything else lives behind More, which opens the full navigation. */
@@ -25,7 +26,7 @@ const ITEM = 'flex h-16 w-full flex-col items-center justify-center gap-0.5 text
 export function TabBar({ onMore }: { onMore: () => void }) {
   const { pathname } = useLocation()
   const { snapshot } = useDemoData()
-  const alerts = criticalCount(snapshot)
+  const alerts = criticalCount(snapshot, usePriorityOf())
   const inTabs = TABS.some((t) => isNavActive(t.path, pathname))
 
   return (

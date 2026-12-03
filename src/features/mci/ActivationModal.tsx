@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Checkbox, Field, Input, Modal, PrimaryButton, Select, Textarea } from '@/components/ui'
+import { Button, Checkbox, Field, Input, Modal, PrimaryButton, Select, Textarea, Well } from '@/components/ui'
 import { ACTIVATION_REASONS, AUTHORIZED_STAFF } from '@/data/mock/mci-sim'
 import { CURRENT_STAFF } from '@/data/mock/issues'
 import type { ActivationInput } from './mci-context'
@@ -36,10 +36,10 @@ export function ActivationModal({ open, onClose, onActivate }: { open: boolean; 
         </div>
       ) : (
         <div className="space-y-5">
-          <dl className="grid grid-cols-1 gap-3 rounded-xl bg-sunken p-4 text-callout sm:grid-cols-2">
+          <Well as="dl" className="grid grid-cols-1 gap-3 text-callout sm:grid-cols-2">
             {[['Incident', f.name], ['Location', f.location], ['Reason', f.reason], ['Authorised by', `${staff?.name}, ${staff?.role}`], ['Activated by', CURRENT_STAFF]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-footnote text-muted">{k}</dt><dd className="break-words font-medium text-ink">{v}</dd></div>)}
             <div className="sm:col-span-2"><dt className="text-footnote text-muted">Description</dt><dd className="break-words text-ink">{f.description}</dd></div>
-          </dl>
+          </Well>
           <p className="text-callout text-ink-2">Activating starts a simulated exercise with 40 fictional casualties arriving over about 90 minutes. No real alerts are sent and no real patient is affected.</p>
           <Checkbox label="I confirm that the person named above has authorised this activation." checked={ack} onChange={(e) => setAck(e.target.checked)} />
           <Field label={`Type ${WORD} to confirm`}>{(p) => <Input {...p} value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" />}</Field>

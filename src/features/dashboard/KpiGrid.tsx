@@ -4,20 +4,20 @@ import type { Kpi } from '@/data/mock'
 import { cn } from '@/lib/cn'
 import { AnimatedNumber } from '@/components/ui'
 
-/** Each key figure opens the list behind it: critical and waiting patients go to the filtered patient list,
- *  rooms scroll to the room map on this screen. */
+/** Each key figure opens the list behind it: critical patients go to the filtered triage queue (active patients only,
+ *  so the numbers match), waiting patients to the filtered patient list, rooms scroll to the room map on this screen. */
 const SHOWN: { key: Kpi['key']; Icon: LucideIcon; to: string; hint: string }[] = [
-  { key: 'critical', Icon: HeartPulse, to: '/patients?priority=Critical', hint: 'See critical patients' },
+  { key: 'critical', Icon: HeartPulse, to: '/triage-queue?priority=Critical', hint: 'See critical patients' },
   { key: 'waiting', Icon: Clock3, to: '/patients?status=Waiting', hint: 'See who is waiting' },
   { key: 'beds', Icon: BedDouble, to: '#rooms', hint: 'See the room map' },
 ]
 
-const CARD = 'lift group relative flex flex-col rounded-xl bg-surface p-card-lg shadow-md hover:shadow-lg'
+const CARD = 'lift group relative flex flex-col rounded-xl bg-surface p-card shadow-md hover:shadow-lg'
 
 /** Only the three numbers that decide what to do next. Every card has the same three parts: label, number, trend. */
 export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
   return (
-    <section aria-label="Key figures" className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+    <section aria-label="Key figures" className="grid grid-cols-1 gap-tiles sm:grid-cols-3">
       {SHOWN.map(({ key, Icon, to, hint }) => {
         const k = kpis.find((x) => x.key === key)!
         const Trend = k.trend?.direction === 'up' ? TrendingUp : k.trend?.direction === 'down' ? TrendingDown : Minus
@@ -34,8 +34,8 @@ export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
             <p className="mt-3 text-callout text-ink-2">{k.support}</p>
             <p className="mt-auto inline-flex items-center gap-1.5 pr-6 pt-5 text-footnote text-muted"><Trend className="size-4 shrink-0" aria-hidden="true" />{k.trend?.label ?? 'No change vs 1 h ago'}</p>
             {/* The arrow is always there. The words appear beside it on hover, so they never take room from the trend text. */}
-            <span className="pointer-events-none absolute bottom-card-lg right-card-lg inline-flex items-center gap-1 text-footnote font-semibold text-accent-ink">
-              <span className="hidden opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 min-[1500px]:inline">{hint}</span>
+            <span className="pointer-events-none absolute bottom-card right-card inline-flex items-center gap-1 text-footnote font-semibold text-accent-ink">
+              <span className="hidden opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 2xl:inline">{hint}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </span>
           </>

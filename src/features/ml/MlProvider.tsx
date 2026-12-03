@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { demoNow } from '@/data/mock/demo-clock'
 import { CURRENT_STAFF } from '@/data/mock/issues'
 import type { MlAction, MlEvent, MlOverride, MlOverrides } from '@/lib/ml'
 import type { Severity } from '@/types/triage'
@@ -10,7 +11,7 @@ export function MlProvider({ children }: { children: ReactNode }) {
   const [actions, setActions] = useState(0)
 
   const apply = useCallback((id: string, action: MlAction, change: (o: MlOverride, at: number) => Partial<MlOverride>, extra: Partial<MlEvent> = {}) => {
-    const at = Date.now()
+    const at = demoNow()
     const event: MlEvent = { id: `${id}:${action}:${at}`, at, staff: CURRENT_STAFF, action, ...extra }
     setOverrides((all) => {
       const cur: MlOverride = all[id] ?? { events: [] }

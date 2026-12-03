@@ -3,9 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useAppNavigate } from '@/app/view-transition'
 import { useFlipList } from '@/hooks/useFlipList'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { ChevronLeft, ChevronRight, ListOrdered, SearchX } from 'lucide-react'
+import { ListOrdered, SearchX } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, EmptyState, PageHeader, SearchInput, Select, StatusLabel, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, FilterButton, FilterGroup, PrioritySegment, type AppliedFilter } from '@/components/ui'
+import { Button, Card, EmptyState, PageHeader, SearchInput, StatusLabel, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, FilterButton, FilterGroup, PrioritySegment, type AppliedFilter, Pagination } from '@/components/ui'
 import { useDemoData, type PatientStatus } from '@/data/mock'
 import { ML_STATE_META, type MlState } from '@/lib/ml'
 import { formatClock, formatDay } from '@/lib/time'
@@ -31,7 +31,7 @@ export function TriageQueuePage() {
   const resolve = useTriageResolver()
   const navigate = useAppNavigate()
   // The full search hint only where the field can hold it: not on phones, and not where it first shares a row with the filters.
-  const roomy = useMediaQuery('(min-width: 640px) and (max-width: 1399px), (min-width: 1500px)')
+  const roomy = useMediaQuery('(min-width: 40rem) and (max-width: 87.49rem), (min-width: 93.75rem)')
   const tableRows = useFlipList<HTMLTableSectionElement>()
   const cardRows = useFlipList<HTMLUListElement>()
   const [params, setParams] = useSearchParams()
@@ -79,17 +79,17 @@ export function TriageQueuePage() {
       <PageHeader title="Triage Queue" description="Active patients. The ML category and the clinician-confirmed priority are shown separately." badge={<SimulatedBadge label="Simulated ML" />} />
       <div className="flex flex-col gap-3 sm:gap-4">
       <SafetyDisclaimer className="py-2 text-footnote" />
-      <div role="group" aria-label="Show patients" className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+      <div role="group" aria-label="Show patients" className="grid grid-cols-2 gap-tiles lg:grid-cols-4">
         {figures.map(([v, l, n, h]) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => set({ show: v === view ? null : v })} className={cn('flex min-h-14 flex-col justify-center rounded-lg border-2 bg-surface px-3 py-2 text-left shadow-sm transition-colors hover:bg-sunken sm:px-4', view === v ? 'border-accent-ink' : 'border-transparent')}>
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => set({ show: v === view ? null : v })} className={cn('flex min-h-14 flex-col justify-center rounded-xl border-2 bg-surface px-3 py-2 text-left shadow-sm transition-colors hover:bg-sunken sm:px-4', view === v ? 'border-accent-ink' : 'border-transparent')}>
             <span className="flex flex-wrap items-baseline gap-x-2"><span className="num text-title2 text-ink">{n}</span><span className="text-footnote font-semibold text-ink sm:text-callout">{l}</span></span>
             <span className="hidden text-footnote text-muted sm:block">{h}</span>
           </button>
         ))}
       </div>
 
-      <section aria-label="Search and filters" className="flex flex-col gap-3 min-[1400px]:flex-row min-[1400px]:flex-wrap min-[1400px]:items-center">
-        <div className="flex min-w-0 flex-wrap items-center gap-3 min-[1400px]:flex-1">
+      <section aria-label="Search and filters" className="flex flex-col gap-3 wide:flex-row wide:flex-wrap wide:items-center">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 wide:flex-1">
           <SearchInput value={q} onValueChange={(v) => set({ q: v })} placeholder={roomy ? 'Search by name, ID, complaint or staff' : 'Search'} aria-label="Search the triage queue" className="min-w-0 flex-1 lg:max-w-md" />
           <FilterButton
             count={applied.length}
@@ -116,14 +116,14 @@ export function TriageQueuePage() {
         <>
           {/* Wide screens: table, which fits without sideways scrolling. Phones and tablets: cards. */}
           <TableWrap tabIndex={undefined} className="hidden overflow-visible xl:block">
-            <Table className="min-w-0 [--space-row-x:0.5rem] min-[1400px]:[--space-row-x:0.625rem] [&_tbody_a]:scroll-mt-32 [&_th]:sticky [&_th]:top-[var(--topbar-bottom)] [&_th]:z-10 [&_th]:border-b-0 [&_th]:bg-surface [&_th]:shadow-[0_1px_0_var(--separator)] [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl">
+            <Table className="min-w-0 [--space-row-x:0.5rem] wide:[--space-row-x:0.625rem] [&_tbody_a]:scroll-mt-32 [&_th]:sticky [&_th]:top-[var(--topbar-bottom)] [&_th]:z-10 [&_th]:border-b-0 [&_th]:bg-surface [&_th]:shadow-[0_1px_0_var(--line)] [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl">
               <caption className="sr-only">Triage queue</caption>
               <THead><TR>{['Patient', 'Chief complaint', 'Arrival', 'Vital signs', 'ML category', 'Clinician-confirmed', 'Data check', 'Workflow status'].map((h) => <TH key={h} className={cn(h === 'Arrival' && 'hidden 2xl:table-cell')}>{h}</TH>)}</TR></THead>
               <TBody ref={tableRows}>
                 {result.rows.map((r) => (
                   <TR key={r.e.id} data-flip={r.e.id} data-hero-row={r.e.id} interactive onClick={(ev) => navigate(mlLink(r.e.id), ev.currentTarget)}>
                     <TD className="whitespace-nowrap">
-                      <Link to={mlLink(r.e.id)} onClick={(ev) => ev.stopPropagation()} className="group/patient flex min-h-11 flex-col justify-center rounded-sm">
+                      <Link to={mlLink(r.e.id)} onClick={(ev) => ev.stopPropagation()} className="group/patient flex min-h-11 flex-col justify-center rounded-md">
                         <span data-hero="name" className="w-fit font-semibold text-ink group-hover/patient:underline">{r.e.name}</span>
                         <span className="num text-footnote text-muted">{r.e.id} · {r.entered.age ?? '–'}</span>
                         {/* Below 1536px the arrival column folds in here, so the table fits and rows keep one height. */}
@@ -161,15 +161,8 @@ export function TriageQueuePage() {
             ))}
           </ul>
 
-          <nav aria-label="Pagination" className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <p className="text-callout text-muted" aria-live="polite">Showing <span className="num font-semibold text-ink">{from}–{to}</span> of <span className="num font-semibold text-ink">{result.total}</span> patients</p>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button type="button" aria-label="Previous page" disabled={result.page === 1} onClick={() => set({ page: String(result.page - 1) }, false)} className="grid size-11 place-items-center rounded-full bg-surface shadow-sm hover:bg-sunken disabled:opacity-40"><ChevronLeft className="size-5" aria-hidden="true" /></button>
-              <span className="num px-2 text-callout text-ink-2">Page {result.page} of {result.pages}</span>
-              <button type="button" aria-label="Next page" disabled={result.page === result.pages} onClick={() => set({ page: String(result.page + 1) }, false)} className="grid size-11 place-items-center rounded-full bg-surface shadow-sm hover:bg-sunken disabled:opacity-40"><ChevronRight className="size-5" aria-hidden="true" /></button>
-              <div className="w-36 sm:ml-2"><Select aria-label="Rows per page" value={String(size)} onChange={(e) => set({ size: e.target.value })} className="h-11 text-callout">{SIZES.map((n) => <option key={n} value={n}>{n} / page</option>)}</Select></div>
-            </div>
-          </nav>
+          <Pagination page={result.page} pages={result.pages} onPage={(n) => set({ page: String(n) }, false)} perPage={{ value: size, options: SIZES, onChange: (v) => set({ size: v }) }}
+            summary={<>Showing <span className="num font-semibold text-ink">{from}–{to}</span> of <span className="num font-semibold text-ink">{result.total}</span> patients</>} />
         </>
       )}
     </Page>

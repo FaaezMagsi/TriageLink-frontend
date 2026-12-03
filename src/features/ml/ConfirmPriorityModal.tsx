@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Field, Modal, PrimaryButton, SeverityBadge, Textarea } from '@/components/ui'
+import { Button, Field, Modal, PrimaryButton, SeverityBadge, Textarea, Notice } from '@/components/ui'
 import { SEVERITIES, type Severity } from '@/types/triage'
 import { ML_STATE_META, type MlAssessment } from '@/lib/ml'
 import { cn } from '@/lib/cn'
@@ -25,10 +25,10 @@ export function ConfirmPriorityModal({ ml, onClose, onConfirm }: Props) {
     <Modal open onClose={onClose} title="Confirm priority" description="You are setting the clinical priority. This is your decision, separate from the ML category."
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><PrimaryButton onClick={submit}>Confirm priority</PrimaryButton></>}>
       <div className="flex flex-col gap-5">
-        <p className="rounded-md bg-sunken px-4 py-3 text-callout text-ink-2">
+        <Notice>
           {hasMl ? <>ML category (simulated): <span className="font-semibold text-ink">{ml.predicted}</span>. It is not preselected.</> : <>No ML category is available ({ML_STATE_META[ml.state].label.toLowerCase()}). You can still set the priority yourself.</>}
-        </p>
-        {ml.blocking > 0 && <p className="rounded-md bg-mod-tint px-4 py-3 text-callout text-ink">Some inputs are unconfirmed. Check the values before relying on this decision.</p>}
+        </Notice>
+        {ml.blocking > 0 && <Notice tone="warn">Some inputs are unconfirmed. Check the values before relying on this decision.</Notice>}
         <fieldset>
           <legend className="pl-1 text-callout font-semibold text-muted">Clinician-confirmed priority</legend>
           <div className="mt-2 grid grid-cols-2 gap-3">

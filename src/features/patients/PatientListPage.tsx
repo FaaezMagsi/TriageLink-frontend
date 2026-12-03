@@ -4,9 +4,9 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAppNavigate } from '@/app/view-transition'
 import { useFlipList } from '@/hooks/useFlipList'
-import { ChevronLeft, ChevronRight, SearchX, UserPlus } from 'lucide-react'
+import { SearchX, UserPlus } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, EmptyState, PageHeader, PrimaryButton, SearchInput, Select, StatusLabel, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, FilterButton, FilterGroup, PrioritySegment, type AppliedFilter } from '@/components/ui'
+import { Button, Card, EmptyState, PageHeader, PrimaryButton, SearchInput, StatusLabel, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, FilterButton, FilterGroup, PrioritySegment, type AppliedFilter, Pagination, TextLink } from '@/components/ui'
 import { queryPatients, STATUSES, useDemoData, type Encounter, type PatientStatus, type SortKey } from '@/data/mock'
 import { isActive } from '@/data/mock/selectors'
 import { useTriageResolver } from '@/features/ml/useMl'
@@ -31,25 +31,16 @@ const SIZES = [10, 25, 50]
 const URGENT_FIRST = [...SEVERITIES].reverse()
 /** Columns that only appear when there is room, so the table fits without a horizontal scroll bar. */
 const WIDE_ONLY: Record<string, string | undefined> = {
-  'Patient ID': 'hidden min-[1400px]:table-cell',
-  Age: 'hidden min-[1400px]:table-cell',
-  Gender: 'hidden min-[1800px]:table-cell',
-  Doctor: 'hidden min-[1800px]:table-cell',
+  'Patient ID': 'hidden wide:table-cell',
+  Age: 'hidden wide:table-cell',
+  Gender: 'hidden ultra:table-cell',
+  Doctor: 'hidden ultra:table-cell',
 }
 
 /** The age to show: a staff correction wins, and an unresolved flag stays visible. */
 function ageOf(recorded: number, issues: PatientIssue[], summary: PatientSummary) {
   const issue = issues.find((i) => i.field === 'Age_Years')
   return { age: issue ? currentValue(issue) : recorded, flagged: !!issue && summary.open_by[issue.category] > 0 }
-}
-
-function pageWindow(page: number, pages: number): (number | '…')[] {
-  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1)
-  const set = new Set([1, pages, page - 1, page, page + 1])
-  const nums = [...set].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b)
-  const out: (number | '…')[] = []
-  nums.forEach((n, i) => { if (i && n - nums[i - 1]! > 1) out.push('…'); out.push(n) })
-  return out
 }
 
 export function PatientListPage() {
@@ -137,16 +128,16 @@ export function PatientListPage() {
                   const { age, flagged } = ageOf(e.age, view.issues, summary)
                   return (
                   <TR key={e.id} data-flip={e.id} data-hero-row={e.id} interactive onClick={(ev) => open(e.id, ev.currentTarget)}>
-                    <TD className="num hidden whitespace-nowrap text-ink-2 min-[1400px]:table-cell">{e.id}</TD>
-                    <TD className="whitespace-nowrap"><Link to={ROUTES.patientDetails.path.replace(':id', e.id)} onClick={(ev) => ev.stopPropagation()} className="rounded-md font-semibold text-ink hover:underline"><span data-hero="name" className="inline-block">{e.name}</span></Link><span className="num block text-footnote text-muted min-[1400px]:hidden">{e.id} · <PatientAge age={age} flagged={flagged} /></span></TD>
-                    <TD className="num hidden whitespace-nowrap min-[1400px]:table-cell"><PatientAge age={age} flagged={flagged} /></TD>
-                    <TD className="hidden min-[1800px]:table-cell">{e.gender === 'Male' || e.gender === 'Female' ? e.gender : <span className="text-muted">Not recorded</span>}</TD>
+                    <TD className="num hidden whitespace-nowrap text-ink-2 wide:table-cell">{e.id}</TD>
+                    <TD className="whitespace-nowrap"><TextLink to={ROUTES.patientDetails.path.replace(':id', e.id)} onClick={(ev) => ev.stopPropagation()}><span data-hero="name" className="inline-block">{e.name}</span></TextLink><span className="num block text-footnote text-muted wide:hidden">{e.id} · <PatientAge age={age} flagged={flagged} /></span></TD>
+                    <TD className="num hidden whitespace-nowrap wide:table-cell"><PatientAge age={age} flagged={flagged} /></TD>
+                    <TD className="hidden ultra:table-cell">{e.gender === 'Male' || e.gender === 'Female' ? e.gender : <span className="text-muted">Not recorded</span>}</TD>
                     <TD className="whitespace-nowrap"><span className="num block">{formatDay(e.arrivedAt)}, {formatClock(e.arrivedAt)}</span><span className="block text-footnote text-muted">{formatRelative(snapshot.now, e.arrivedAt)}</span></TD>
                     <TD className="max-w-[13rem]">{e.complaint}</TD>
                     <TD><PatientPriority view={view} active={isActive(e)} hero="source" /></TD>
                     <TD><StatusLabel status={e.status} /></TD>
                     <TD><PatientDataFlag summary={summary} className="whitespace-normal" /></TD>
-                    <TD className={cn('hidden whitespace-nowrap min-[1800px]:table-cell', !e.doctor && 'text-muted')}>{e.doctor ?? 'Not assigned'}</TD>
+                    <TD className={cn('hidden whitespace-nowrap ultra:table-cell', !e.doctor && 'text-muted')}>{e.doctor ?? 'Not assigned'}</TD>
                   </TR>
                   )
                 })}
@@ -179,17 +170,8 @@ export function PatientListPage() {
             })}
           </ul>
 
-          <nav aria-label="Pagination" className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <p className="text-callout text-muted" aria-live="polite">Showing <span className="num font-semibold text-ink">{from}–{to}</span> of <span className="num font-semibold text-ink">{result.total.toLocaleString()}</span> patients</p>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button type="button" aria-label="Previous page" disabled={result.page === 1} onClick={() => set({ page: String(result.page - 1) }, false)} className="grid size-11 place-items-center rounded-full bg-surface shadow-sm hover:bg-sunken disabled:opacity-40"><ChevronLeft className="size-5" aria-hidden="true" /></button>
-              {pageWindow(result.page, result.pages).map((n, i) => n === '…'
-                ? <span key={`g${i}`} className="px-1 text-muted" aria-hidden="true">…</span>
-                : <button key={n} type="button" aria-label={`Page ${n}`} aria-current={n === result.page ? 'page' : undefined} onClick={() => set({ page: String(n) }, false)} className={cn('num grid h-11 min-w-11 place-items-center rounded-full px-3 text-callout font-semibold', n === result.page ? 'bg-primary text-primary-ink' : 'bg-surface text-ink shadow-sm hover:bg-sunken')}>{n}</button>)}
-              <button type="button" aria-label="Next page" disabled={result.page === result.pages} onClick={() => set({ page: String(result.page + 1) }, false)} className="grid size-11 place-items-center rounded-full bg-surface shadow-sm hover:bg-sunken disabled:opacity-40"><ChevronRight className="size-5" aria-hidden="true" /></button>
-              <div className="ml-2 w-32"><Select aria-label="Rows per page" value={String(size)} onChange={(e) => set({ size: e.target.value })} className="h-11 text-callout">{SIZES.map((n) => <option key={n} value={n}>{n} / page</option>)}</Select></div>
-            </div>
-          </nav>
+          <Pagination numbered page={result.page} pages={result.pages} onPage={(n) => set({ page: String(n) }, false)} perPage={{ value: size, options: SIZES, onChange: (v) => set({ size: v }) }}
+            summary={<>Showing <span className="num font-semibold text-ink">{from}–{to}</span> of <span className="num font-semibold text-ink">{result.total.toLocaleString()}</span> patients</>} />
         </>
       )}
     </Page>

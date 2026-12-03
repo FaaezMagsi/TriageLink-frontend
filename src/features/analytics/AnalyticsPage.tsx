@@ -4,7 +4,7 @@ import { MeasuredChart, type ChartReveal } from '@/components/ui/MeasuredChart'
 import { CapacityList } from './CapacityList'
 import { BarChart3, Download, FileText, Printer } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, CardHeader, Dropdown, DropdownItem, EmptyState, Field, Input, PageHeader, SegmentedControl, SimulatedBadge } from '@/components/ui'
+import { Button, Card, CardHeader, Dropdown, DropdownItem, EmptyState, Field, Input, PageHeader, SegmentedControl, SimulatedBadge, StatTile } from '@/components/ui'
 import { useDemoData } from '@/data/mock'
 import { analytics, fromInput, GRAINS, startOfDay, toCsv, toInput, type Grain } from '@/data/mock/analytics'
 import { useVerification } from '@/features/verification/useVerification'
@@ -15,18 +15,7 @@ const PRESETS = ['Today', '7 days', '30 days', 'Custom'] as const
 type Preset = (typeof PRESETS)[number]
 const tip = { contentStyle: chart.tooltip, cursor: { fill: 'var(--sunken)' } }
 
-const Tag = () => <SimulatedBadge />
-const ch = (id: string, kind: ChartReveal['kind'], children: React.ReactElement) => <div className="h-[260px] w-full min-w-0"><MeasuredChart reveal={{ id: `analytics-${id}`, kind }}>{children}</MeasuredChart></div>
-
-function Metric({ label, value, unit, hint }: { label: string; value: number | string | null; unit?: string; hint?: string }) {
-  return (
-    <div className="min-w-0 rounded-xl bg-surface p-4 shadow-md">
-      <p className="text-footnote font-medium text-muted">{label}</p>
-      <p className="num mt-1 text-title1 text-ink">{value === null ? 'No data' : value}{value !== null && unit && <span className="ml-1 text-callout font-medium text-muted">{unit}</span>}</p>
-      {hint && <p className="text-footnote text-muted">{hint}</p>}
-    </div>
-  )
-}
+const ch = (id: string, kind: ChartReveal['kind'], children: React.ReactElement) => <div className="h-chart w-full min-w-0"><MeasuredChart reveal={{ id: `analytics-${id}`, kind }}>{children}</MeasuredChart></div>
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -54,7 +43,7 @@ export function AnalyticsPage() {
 
   return (
     <Page>
-      <PageHeader title="Analytics & Reports" description="Activity, waiting times and data quality for the selected dates. Every figure is calculated from simulated patients." badge={<Tag />}
+      <PageHeader title="Analytics & Reports" description="Activity, waiting times and data quality for the selected dates. Every figure is calculated from simulated patients." badge={<SimulatedBadge />}
         actions={
           <Dropdown trigger={({ props }) => <Button variant="secondary" leftIcon={<Download className="size-4" aria-hidden="true" />} {...props} disabled={empty}>Export</Button>}>
             <DropdownItem icon={<FileText className="size-4" />} onSelect={() => { download(`triagelink-analytics-${toInput(now)}.csv`, toCsv(a, rangeLabel), 'text/csv'); setExported('CSV file downloaded (simulated data).') }}>Download CSV</DropdownItem>
@@ -81,38 +70,38 @@ export function AnalyticsPage() {
         <div><EmptyState icon={<BarChart3 className="size-6" />} title={invalid ? 'Check the dates' : 'No patients in this date range'} description={invalid ? 'The start date must be on or before the end date.' : 'Try a longer range. Nothing has been registered in these dates in the simulated data.'} /></div>
       ) : (
         <>
-          <section aria-label="Key figures" className="grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-6">
-            <Metric label="Total registrations" value={a.total} />
-            <Metric label="Average waiting time" value={a.avgWait} unit="min" hint="Arrival to treatment start" />
-            <Metric label="Average triage time" value={a.avgTriage} unit="min" hint="Arrival to triage done" />
-            <Metric label="Critical patients" value={a.critical} />
-            <Metric label="Escalations" value={a.escalations} />
-            <Metric label="Data-quality rate" value={a.quality.rate === null ? null : `${a.quality.rate}%`} hint={a.quality.flagged ? `${a.quality.confirmed} of ${a.quality.flagged} flagged values checked` : 'No flagged values'} />
+          <section aria-label="Key figures" className="grid grid-cols-2 gap-tiles md:grid-cols-3 2xl:grid-cols-6">
+            <StatTile label="Total registrations" value={a.total} />
+            <StatTile label="Average waiting time" value={a.avgWait ?? 'No data'} unit={a.avgWait === null ? undefined : 'min'} hint="Arrival to treatment start" />
+            <StatTile label="Average triage time" value={a.avgTriage ?? 'No data'} unit={a.avgTriage === null ? undefined : 'min'} hint="Arrival to triage done" />
+            <StatTile label="Critical patients" value={a.critical} />
+            <StatTile label="Escalations" value={a.escalations} />
+            <StatTile label="Data-quality rate" value={a.quality.rate === null ? 'No data' : `${a.quality.rate}%`} hint={a.quality.flagged ? `${a.quality.confirmed} of ${a.quality.flagged} flagged values checked` : 'No flagged values'} />
           </section>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-section lg:grid-cols-2">
             <Card className="min-w-0 lg:col-span-2">
-              <CardHeader title={`${grain} registrations by priority`} description={monthlyThin ? 'Only one calendar month is in this range, so there is a single bar.' : 'Hover or focus a bar to see the counts.'} action={<Tag />} />
+              <CardHeader title={`${grain} registrations by priority`} description={monthlyThin ? 'Only one calendar month is in this range, so there is a single bar.' : 'Hover or focus a bar to see the counts.'} action={<SimulatedBadge />} />
               {ch('trend', 'rise', <BarChart data={a.trend} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} interval="preserveStartEnd" /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Legend />{(['Low', 'Moderate', 'High', 'Critical'] as const).map((s) => <Bar key={s} dataKey={s} stackId="p" fill={chart.severity[s]} isAnimationActive={false} />)}</BarChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Average waiting time trend" description="Minutes, by period." action={<Tag />} />
+              <CardHeader title="Average waiting time trend" description="Minutes, by period." action={<SimulatedBadge />} />
               {ch('wait', 'draw', <LineChart data={a.trend} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} interval="preserveStartEnd" /><YAxis tick={chart.tick} stroke={chart.axis} unit=" m" /><Tooltip {...tip} formatter={(v) => [`${v} min`, 'Average wait']} /><Line type="monotone" dataKey="avgWait" name="Average wait" stroke={chart.primary} strokeWidth={2} dot={a.trend.length < 12} isAnimationActive={false} /></LineChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Priority distribution" description="Share of registrations." action={<Tag />} />
+              <CardHeader title="Priority distribution" description="Share of registrations." action={<SimulatedBadge />} />
               {ch('priority', 'sweep', <PieChart><Pie data={a.priority.filter((p) => p.count > 0)} dataKey="count" nameKey="priority" innerRadius={55} outerRadius={90} isAnimationActive={false} stroke="var(--surface)">{a.priority.filter((p) => p.count > 0).map((p) => <Cell key={p.priority} fill={chart.severity[p.priority]} />)}</Pie><Tooltip {...tip} formatter={(v, n) => [`${v} (${a.priority.find((p) => p.priority === n)?.share}%)`, n]} /><Legend /></PieChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Arrival mode" description="How patients arrived. Assigned for the demo; the dataset has no arrival mode." action={<Tag />} />
+              <CardHeader title="Arrival mode" description="How patients arrived. Assigned for the demo; the dataset has no arrival mode." action={<SimulatedBadge />} />
               {ch('modes', 'across', <BarChart data={a.modes} layout="vertical" margin={{ left: 24, right: 16, top: 8 }}><CartesianGrid stroke={chart.grid} horizontal={false} /><XAxis type="number" tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><YAxis type="category" dataKey="mode" tick={chart.tick} stroke={chart.axis} width={110} /><Tooltip {...tip} /><Bar dataKey="count" name="Patients" fill={chart.primary} radius={[0, 6, 6, 0]} isAnimationActive={false} /></BarChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Patient status" description="Current status of patients registered in this range." action={<Tag />} />
+              <CardHeader title="Patient status" description="Current status of patients registered in this range." action={<SimulatedBadge />} />
               {ch('status', 'rise', <BarChart data={a.status} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="status" tick={chart.tick} stroke={chart.axis} interval={0} /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Bar dataKey="count" name="Patients" fill={chart.secondary} radius={[6, 6, 0, 0]} isAnimationActive={false} /></BarChart>)}
             </Card>
             <Card className="min-w-0">
-              <CardHeader title="Department capacity" description="Rooms in use right now, by zone." action={<Tag />} />
+              <CardHeader title="Department capacity" description="Rooms in use right now, by zone." action={<SimulatedBadge />} />
               <CapacityList zones={a.capacity} />
               <p className="mt-4 text-footnote text-muted">Capacity is a live snapshot and does not change with the date range.</p>
             </Card>

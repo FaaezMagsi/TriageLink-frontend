@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Check, Moon, Monitor, Sun, type LucideIcon } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Avatar, PageHeader, SimulatedBadge, StatusBadge, Switch } from '@/components/ui'
+import { Avatar, PageHeader, SimulatedBadge, StatusBadge, Switch, GroupLabel } from '@/components/ui'
 import { DEMO_USER } from '@/data/demo'
 import { MODEL_INFO } from '@/lib/ml'
 import { useTheme } from '@/providers/useTheme'
@@ -25,7 +25,7 @@ const ABOUT: [string, string][] = [
 function Group({ title, note, action, children }: { title: string; note?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <div className="mb-2 flex items-center justify-between gap-3 px-4"><h2 className="text-footnote font-semibold text-muted">{title}</h2>{action}</div>
+      <GroupLabel action={action}>{title}</GroupLabel>
       {children}
       {note && <p className="mt-2 px-4 text-footnote text-muted">{note}</p>}
     </section>

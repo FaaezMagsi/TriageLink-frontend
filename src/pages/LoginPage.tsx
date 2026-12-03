@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Activity, CircleAlert, Eye, EyeOff, Gauge, ShieldCheck, Siren } from 'lucide-react'
-import { Button, Checkbox, Field, IconButton, Input, Modal, PrimaryButton } from '@/components/ui'
+import { Button, Checkbox, Field, IconButton, Input, Modal, PrimaryButton, Notice, Well } from '@/components/ui'
 import { Hero3D } from '@/components/ui/Hero3D'
 import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { ROUTES } from '@/app/routes'
@@ -103,7 +103,7 @@ export function LoginPage() {
         <div className="absolute right-4 top-4 sm:right-6 sm:top-6"><ThemeSwitch /></div>
         <div className="mx-auto w-full max-w-[26rem]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="grid size-12 place-items-center rounded-[16px] bg-primary text-primary-ink shadow-primary"><Activity className="size-6" aria-hidden="true" /></span>
+            <span className="grid size-12 place-items-center rounded-[16px] bg-primary text-primary-ink"><Activity className="size-6" aria-hidden="true" /></span>
             <span><span className="block text-title3 text-ink">TriageLink</span><span className="block text-footnote text-muted">Emergency Decision Support</span></span>
           </div>
 
@@ -111,10 +111,7 @@ export function LoginPage() {
           <p className="mt-2 text-body text-muted">Sign in to open the emergency overview.</p>
 
           {formError && (
-            <div role="alert" className="mt-6 flex items-start gap-3 rounded-md bg-crit-tint px-4 py-3 text-callout text-crit">
-              <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              <p>{formError}</p>
-            </div>
+            <Notice role="alert" tone="error" icon={CircleAlert} className="mt-6">{formError}</Notice>
           )}
 
           <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-5" aria-label="Sign in">
@@ -146,7 +143,7 @@ export function LoginPage() {
             <PrimaryButton type="submit" size="lg" fullWidth loading={isSubmitting} success={signedIn}>{signedIn ? 'Signed in' : isSubmitting ? 'Signing in…' : 'Sign in'}</PrimaryButton>
           </form>
 
-          <section aria-label="Demo sign-in" className="mt-8 rounded-lg bg-sunken p-5">
+          <Well as="section" aria-label="Demo sign-in" className="mt-8">
             <p className="text-callout font-semibold text-ink">Demo sign-in only</p>
             <p className="mt-1 text-footnote text-muted">No server is connected, so this is not real authentication and nothing here is secured. It only checks the details below in your browser.</p>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-footnote">
@@ -154,7 +151,7 @@ export function LoginPage() {
               <dt className="text-muted">Password</dt><dd className="num select-all font-medium text-ink">{DEMO_PASSWORD}</dd>
             </dl>
             <Button variant="secondary" size="sm" className="mt-4" onClick={fillDemo} disabled={isSubmitting}>Use demo details</Button>
-          </section>
+          </Well>
 
           <p className="mt-8 text-center text-footnote text-muted lg:hidden">Synthetic data. Not clinically validated. Clinicians make every triage decision.</p>
         </div>

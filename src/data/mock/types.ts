@@ -13,7 +13,12 @@ export const RANGES: { value: RangeKey; label: string; long: string }[] = [
 
 export type DischargeMode = 'Home' | 'Admitted' | 'Transferred'
 
-export interface StageTimes { triagedAt: number; treatmentAt: number; observationAt: number | null; endAt: number }
+/** Planned stage times. A time later than the encounter's `asOf` has not happened yet and must not be shown. */
+export interface StageTimes {
+  triagedAt: number; treatmentAt: number; observationAt: number | null; endAt: number
+  /** When the urgent-review and escalation flags came on, if they are on. */
+  reviewDueAt: number | null; escalatedAt: number | null
+}
 
 export type ZoneName = 'Resus' | 'Acute' | 'Minor' | 'Observation'
 
@@ -39,11 +44,13 @@ export interface Encounter {
   tpl: number
   outcome: DischargeMode
   times: StageTimes
+  /** The simulated moment this picture of the patient was taken. */
+  asOf: number
 }
 
 export interface Zone { name: ZoneName; total: number; occupied: number }
 
-export interface LiveCounts { waiting: number; critical: number; treatment: number; occupied: number }
+export interface LiveCounts { waiting: number; treatment: number; occupied: number }
 
 export interface Snapshot {
   now: number
@@ -52,6 +59,8 @@ export interface Snapshot {
   zones: Zone[]
   /** Live counts one hour earlier, used for trend hints. */
   earlier: LiveCounts
+  /** Who was on record one hour earlier, for trends that depend on priority. */
+  earlierEncounters: Encounter[]
 }
 
 export type AlertType = 'escalation' | 'critical' | 'review' | 'vitals'
@@ -65,4 +74,5 @@ export interface AlertItem {
   detail: string
   priority: Severity
   at: number
+  encounter: Encounter
 }

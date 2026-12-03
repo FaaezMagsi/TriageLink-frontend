@@ -97,14 +97,16 @@ const INVESTIGATIONS: { key: string; label: string; always?: boolean; minRank: n
 const RANK: Record<Severity, number> = { Low: 0, Moderate: 1, High: 2, Critical: 3 }
 
 function buildTimeline(e: Encounter): TimelineStep[] {
-  const idx = e.status === 'Waiting' ? 2 : e.status === 'In assessment' || e.status === 'In treatment' ? 3 : e.status === 'Observation' ? 4 : 5
+  // Someone who has only just arrived may still be waiting to be triaged.
+  const triaged = e.times.triagedAt <= e.asOf
+  const idx = e.status === 'Waiting' ? (triaged ? 2 : 1) : e.status === 'In assessment' || e.status === 'In treatment' ? 3 : e.status === 'Observation' ? 4 : 5
   const done = e.status === 'Discharged'
   const finalLabel = done ? (e.outcome === 'Home' ? 'DISCHARGED' : e.outcome.toUpperCase()) : 'DISCHARGED / ADMITTED / TRANSFERRED'
   const skipObs = done && e.times.observationAt == null
   const steps: { key: string; label: string; at: number | null; note?: string }[] = [
     { key: 'registered', label: 'REGISTERED', at: e.arrivedAt },
-    { key: 'triaged', label: 'TRIAGED', at: e.times.triagedAt },
-    { key: 'waiting', label: 'WAITING', at: e.times.triagedAt },
+    { key: 'triaged', label: 'TRIAGED', at: triaged ? e.times.triagedAt : null },
+    { key: 'waiting', label: 'WAITING', at: triaged ? e.times.triagedAt : null },
     { key: 'treatment', label: 'IN_TREATMENT', at: e.times.treatmentAt, note: e.status === 'In assessment' ? 'Assessment in progress' : undefined },
     { key: 'observation', label: 'OBSERVATION', at: e.times.observationAt, note: skipObs ? 'Not needed' : undefined },
     { key: 'end', label: finalLabel, at: done ? e.times.endAt : null },
@@ -175,7 +177,7 @@ export function buildRecord(e: Encounter): PatientRecord {
     allergies: pick(['None known', 'None known', 'None known', 'Penicillin', 'Sulfa drugs', 'Dust and pollen', 'Peanuts', 'Aspirin'], rnd()),
     existingConditions: history === 'None reported' || history === 'Not recorded' ? history : history.split('; ').join(', '),
     vitals,
-    notes: notes.sort((a, b) => b.at - a.at),
+    notes: notes.filter((n) => n.at <= e.asOf).sort((a, b) => b.at - a.at),
     timeline: buildTimeline(e),
     post,
   }

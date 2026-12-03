@@ -13,6 +13,9 @@ export type ArrivalMode = 'Walk-in' | 'Ambulance' | 'Referral' | 'Police or othe
 export const ARRIVAL_MODES: ArrivalMode[] = ['Walk-in', 'Ambulance', 'Referral', 'Police or other']
 
 /** Arrival mode is not in the synthetic dataset, so it is assigned in a repeatable way for the demo. */
+/** Minutes waited, only for people who have actually been seen. */
+const waits = (list: Encounter[]) => list.filter((e) => e.status !== 'Waiting').map((e) => (e.times.treatmentAt - e.arrivedAt) / 60000)
+
 export function arrivalMode(e: Encounter): ArrivalMode {
   const r = hashId(`mode:${e.id}`) % 100
   const amb = e.priority === 'Critical' ? 60 : e.priority === 'High' ? 40 : 18
@@ -58,7 +61,7 @@ export function analytics(s: Snapshot, start: number, end: number, grain: Grain,
     label: label(k), start: k, total: es.length,
     Critical: es.filter((e) => e.priority === 'Critical').length, High: es.filter((e) => e.priority === 'High').length,
     Moderate: es.filter((e) => e.priority === 'Moderate').length, Low: es.filter((e) => e.priority === 'Low').length,
-    avgWait: avg(es.map((e) => (e.times.treatmentAt - e.arrivedAt) / 60000)),
+    avgWait: avg(waits(es)),
   }))
 
   let flagged = 0, confirmed = 0
@@ -66,8 +69,8 @@ export function analytics(s: Snapshot, start: number, end: number, grain: Grain,
 
   return {
     total: list.length,
-    avgWait: avg(list.map((e) => (e.times.treatmentAt - e.arrivedAt) / 60000)),
-    avgTriage: avg(list.map((e) => (e.times.triagedAt - e.arrivedAt) / 60000)),
+    avgWait: avg(waits(list)),
+    avgTriage: avg(list.filter((e) => e.times.triagedAt <= e.asOf).map((e) => (e.times.triagedAt - e.arrivedAt) / 60000)),
     critical: list.filter((e) => e.priority === 'Critical').length,
     escalations: list.filter((e) => e.escalated).length,
     priority,

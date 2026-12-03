@@ -1,10 +1,11 @@
+import { demoAhead, demoNow } from '@/data/mock/demo-clock'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, CircleAlert, Info, LoaderCircle, TriangleAlert } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, Checkbox, Field, Input, Modal, PageHeader, PrimaryButton, Select, Textarea, SimulatedBadge } from '@/components/ui'
+import { Button, Card, Checkbox, Field, Input, Modal, PageHeader, PrimaryButton, Select, Textarea, SimulatedBadge, Notice, Well, CardHeader } from '@/components/ui'
 import { DATASET_LISTS, useDemoData } from '@/data/mock'
 import { VITALS, formatVital, type VitalSpec } from '@/lib/vitals'
 import { FIELD_BY_KEY, validateEntered, validateField } from '@/lib/validation'
@@ -16,7 +17,7 @@ import { cn } from '@/lib/cn'
 import { StepProgress } from './StepProgress'
 import { DRAFT_KEY, EXCLUSIVE_HISTORY, GENDERS, registrationSchema, toLocalInput, type RegistrationInput, type RegistrationOutput } from './registration-schema'
 
-interface Draft { savedAt: number; values: Partial<RegistrationInput> }
+interface Draft { savedAt: number; ahead?: number; values: Partial<RegistrationInput> }
 
 function readDraft(): Draft | null {
   try {
@@ -24,7 +25,8 @@ function readDraft(): Draft | null {
     if (!raw) return null
     const d = JSON.parse(raw) as Draft
     const values = Object.fromEntries(Object.entries(d.values).filter(([, v]) => v !== null)) as Partial<RegistrationInput>
-    return { savedAt: d.savedAt, values }
+    // A reload puts the demo clock back to real time, so a time saved while it was ahead moves back with it.
+    return { savedAt: d.savedAt - Math.max(0, (d.ahead ?? 0) - demoAhead()), values }
   } catch { return null }
 }
 
@@ -49,11 +51,8 @@ function Section({ index, current, from, title, description, children }: { index
   const { id } = STEPS[index]!
   return (
     <section id={id} aria-labelledby={`${id}-h`} hidden={index !== current} className={from}>
-      <Card padding="lg">
-        <div className="mb-6">
-          <h2 id={`${id}-h`} tabIndex={-1} className="text-title3 text-ink outline-none">{title}</h2>
-          <p className="mt-1 text-callout text-muted">{description}</p>
-        </div>
+      <Card>
+        <CardHeader title={title} description={description} titleProps={{ id: `${id}-h`, tabIndex: -1, className: 'outline-none' }} />
         {children}
       </Card>
     </section>
@@ -94,8 +93,8 @@ export function RegistrationForm() {
   const values = useWatch({ control })
 
   const saveDraft = () => {
-    const savedAt = Date.now()
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt, values: getValues() })) } catch { setDraftNotice('Could not save the draft: browser storage is blocked.'); return }
+    const savedAt = demoNow()
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt, ahead: demoAhead(), values: getValues() })) } catch { setDraftNotice('Could not save the draft: browser storage is blocked.'); return }
     setDraft({ savedAt, values: getValues() })
     setDraftNotice(`Draft saved at ${formatClock(savedAt)}. It is stored only in this browser, not on a server.`)
   }
@@ -171,11 +170,11 @@ export function RegistrationForm() {
   if (done) {
     return (
       <Page narrow>
-        <Card padding="lg" className="text-center">
+        <Card className="text-center">
           <span className="success-mark mx-auto grid size-16 place-items-center rounded-full bg-low-tint text-low"><Check className="tick-draw size-8" aria-hidden="true" /></span>
           <h1 className="mt-5 text-title1 text-ink">Registration submitted</h1>
           <p className="mx-auto mt-2 max-w-md text-body text-muted"><span className="font-semibold text-ink">{done.firstName} {done.lastName}</span> ({done.patientId}) was registered.{doneFlags > 0 && ` ${doneFlags} ${doneFlags === 1 ? 'value was' : 'values were'} flagged and ${doneFlags === 1 ? 'is' : 'are'} unverified.`} A priority suggestion will be offered for clinician review once the ML step is connected.</p>
-          <p className="mx-auto mt-4 max-w-md rounded-md bg-sunken px-4 py-3 text-callout text-muted">Demo only: there is no backend, so nothing was saved and this patient will not appear in the list.</p>
+          <Notice className="mx-auto mt-4 max-w-md text-muted">Demo only: there is no backend, so nothing was saved and this patient will not appear in the list.</Notice>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <PrimaryButton onClick={() => { setDone(null); setFrom(''); setStep(0); reset({ ...blank, patientId: `DEMO-${String(snapshot.encounters.length + 2).padStart(4, '0')}` }) }}>Register another patient</PrimaryButton>
             <Button variant="secondary" onClick={() => navigate(ROUTES.patients.path)}>Go to patient list</Button>
@@ -217,16 +216,10 @@ export function RegistrationForm() {
         <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
           <StepProgress steps={STEPS} current={step} onGo={(i) => void goTo(i)} />
           {draftNotice && (
-            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-sunken px-4 py-3 text-callout text-ink-2">
-              <span className="flex items-center gap-2"><Info className="size-4 shrink-0 text-muted" aria-hidden="true" />{draftNotice}</span>
-              {draft && <Button variant="ghost" size="sm" onClick={discardDraft}>Discard draft</Button>}
-            </div>
+            <Notice role="status" icon={Info} action={draft && <Button variant="ghost" size="sm" onClick={discardDraft}>Discard draft</Button>}>{draftNotice}</Notice>
           )}
           {invalid > 0 && (
-            <div role="alert" className="flex items-start gap-3 rounded-md bg-crit-tint px-4 py-3 text-callout text-crit">
-              <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              <p>{invalid === 1 ? '1 field needs attention.' : `${invalid} fields need attention.`} Nothing has been submitted. Entered values were not changed.</p>
-            </div>
+            <Notice role="alert" tone="error" icon={CircleAlert}>{invalid === 1 ? '1 field needs attention.' : `${invalid} fields need attention.`} Nothing has been submitted. Entered values were not changed.</Notice>
           )}
 
           {/* Clips the sideways slide, so it never makes the page scroll. The padding keeps card shadows whole. */}
@@ -297,7 +290,7 @@ export function RegistrationForm() {
           </Section>
 
           <Section index={2} current={step} from={from} title="Initial assessment" description="Measured on arrival. These values are used for the triage suggestion.">
-            <div className="mb-6 rounded-md bg-sunken p-4">
+            <Well className="mb-6">
               <p className="text-callout font-semibold text-ink">Dataset fields from the sections above</p>
               <dl className="mt-3 grid gap-x-6 gap-y-2 text-footnote sm:grid-cols-2">
                 {[
@@ -308,7 +301,7 @@ export function RegistrationForm() {
                   ['Medical_History', history.length ? history.join('; ') : 'Not entered yet'],
                 ].map(([k, v]) => <div key={k} className="flex flex-col"><dt className="num font-mono text-muted">{k}</dt><dd className="font-medium text-ink">{v}</dd></div>)}
               </dl>
-            </div>
+            </Well>
             <div className="flex flex-col gap-8">
               {group('Circulation', ['Heart_Rate_bpm', 'Systolic_BP_mmHg', 'Diastolic_BP_mmHg'])}
               {group('Breathing', ['Respiratory_Rate_per_min', 'SpO2_percent'])}
@@ -345,7 +338,7 @@ export function RegistrationForm() {
       >
         {pending && (
           <div className="flex flex-col gap-4">
-            {submitError && <div role="alert" className="flex items-start gap-3 rounded-md bg-crit-tint px-4 py-3 text-callout text-crit"><CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" /><p>{submitError}</p></div>}
+            {submitError && <Notice role="alert" tone="error" icon={CircleAlert}>{submitError}</Notice>}
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-callout">
               <dt className="text-muted">Patient</dt><dd className="font-medium text-ink">{pending.firstName} {pending.lastName} · {pending.patientId}</dd>
               <dt className="text-muted">Age, gender</dt><dd className="font-medium text-ink">{pending.age} years · {pending.gender}</dd>
@@ -354,11 +347,13 @@ export function RegistrationForm() {
               {VITALS.map((v) => <div key={v.key} className="contents"><dt className="text-muted">{v.short}</dt><dd className="num font-medium text-ink">{formatVital(v, pending[v.key])}</dd></div>)}
             </dl>
             {flagged.length > 0 && (
-              <div className="flex flex-col gap-3 rounded-md bg-mod-tint px-4 py-3 text-footnote text-ink" role="status">
-                <p className="flex items-start gap-2 text-callout font-semibold"><TriangleAlert className="mt-0.5 size-4 shrink-0 text-mod" aria-hidden="true" />{flagged.length} {flagged.length === 1 ? 'value is' : 'values are'} flagged</p>
+              <Notice role="status" tone="warn" icon={TriangleAlert}>
+                <div className="flex flex-col gap-3 text-footnote">
+                <p className="text-callout font-semibold">{flagged.length} {flagged.length === 1 ? 'value is' : 'values are'} flagged</p>
                 <ul className="flex flex-col gap-2">{flagged.map((i) => <li key={i.field} className="flex flex-wrap items-center gap-2"><span className="num font-medium">{i.label}: {i.original == null ? 'not recorded' : `${i.original} ${i.unit}`}</span><CategoryBadge category={i.category} className="px-2.5 py-0.5" /></li>)}</ul>
                 <p>They will be saved exactly as entered, marked unverified, and sent to staff for verification. The priority suggestion is held until values that could be wrong are confirmed. Nothing is corrected for you.</p>
               </div>
+              </Notice>
             )}
             {submitting && !confirmed && <p className="flex items-center gap-2 text-footnote text-muted"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />Contacting the demo service…</p>}
           </div>

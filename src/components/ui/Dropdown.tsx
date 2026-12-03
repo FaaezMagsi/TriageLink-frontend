@@ -82,7 +82,7 @@ export function Dropdown({ trigger, children, kind = 'menu', align = 'end', labe
             animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: easeIOS } }}
             exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }}
             style={{ transformOrigin: align === 'end' ? 'top right' : 'top left' }}
-            className={cn('absolute top-full z-50 mt-2 min-w-60 overflow-hidden rounded-lg bg-raised p-1.5 shadow-lg focus:outline-none', align === 'end' ? 'right-0' : 'left-0', className)}
+            className={cn('absolute top-full z-50 mt-2 min-w-60 overflow-hidden rounded-xl bg-raised p-1.5 shadow-lg focus:outline-none', align === 'end' ? 'right-0' : 'left-0', className)}
           >
             <CloseContext.Provider value={() => close()}>{children}</CloseContext.Provider>
           </motion.div>

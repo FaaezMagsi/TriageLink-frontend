@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { demoNow } from '@/data/mock/demo-clock'
 import { CURRENT_STAFF } from '@/data/mock/issues'
 import type { EventAction, IssueEvent, Overrides, PatientIssue } from '@/lib/verification'
 import type { VerificationStatus } from '@/lib/validation'
@@ -10,9 +11,9 @@ export function VerificationProvider({ children }: { children: ReactNode }) {
   const [actions, setActions] = useState(0)
 
   const apply = useCallback((issue: PatientIssue, status: VerificationStatus, action: EventAction, extra: Partial<IssueEvent>, corrected: number | null) => {
-    const at = Date.now()
+    const at = demoNow()
     const event: IssueEvent = { id: `${issue.key}:${at}`, at, staff: CURRENT_STAFF, action, ...extra }
-    setOverrides((o) => ({ ...o, [issue.key]: { status, corrected, events: [...(o[issue.key]?.events ?? []), event] } }))
+    setOverrides((o) => ({ ...o, [issue.key]: { status, corrected, seeded: o[issue.key]?.seeded ?? issue.history.length, events: [...(o[issue.key]?.events ?? []), event] } }))
     setActions((n) => n + 1)
   }, [])
 

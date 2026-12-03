@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { Activity, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { IconButton, Tooltip } from '@/components/ui'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useNow } from '@/hooks/useNow'
+import { useDemoData } from '@/data/mock'
 import { Breadcrumbs } from './Breadcrumbs'
 import { GlobalSearch } from './GlobalSearch'
 import { NotificationsMenu } from './NotificationsMenu'
@@ -25,7 +25,9 @@ interface Props {
 /** One 56 px row, in three groups: where you are, search, and status and account.
  *  Phones show the brand, a search button, notifications, theme and account; location comes from the tab bar. */
 export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Props) {
-  const now = useNow()
+  const { snapshot, ahead } = useDemoData()
+  const now = snapshot.now
+  const aheadMin = Math.round(ahead / 60_000)
   const [searchOpen, setSearchOpen] = useState(false)
   // Scroll edge: no divider at rest, a hairline once content moves under the bar.
   const [scrolled, setScrolled] = useState(false)
@@ -75,7 +77,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
               onClick={isLg ? onToggleCollapse : onOpenDrawer}
             />
           </Tooltip>
-          {(showCrumbs || smallTitle) && <><span className="mx-2 h-5 w-px shrink-0 bg-separator" aria-hidden="true" /><div className="min-w-0">{smallTitle ?? <Breadcrumbs />}</div></>}
+          {(showCrumbs || smallTitle) && <><span className="mx-2 h-5 w-px shrink-0 bg-line" aria-hidden="true" /><div className="min-w-0">{smallTitle ?? <Breadcrumbs />}</div></>}
         </div>
 
         {/* Group 2: patient search, centred */}
@@ -89,9 +91,9 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
             <>
               <div className="whitespace-nowrap text-right leading-tight" aria-label="Current date and time">
                 <div className="num text-callout font-semibold text-ink">{timeFmt.format(now)}</div>
-                <div className="text-footnote text-muted">{dateFmt.format(now)}</div>
+                <div className="text-footnote text-muted">{dateFmt.format(now)}{aheadMin > 0 && <span className="num font-semibold text-ink-2" title={`The demo clock is ${aheadMin} minutes ahead of real time`}> · +{aheadMin} min</span>}</div>
               </div>
-              <span className="h-6 w-px bg-separator" aria-hidden="true" />
+              <span className="h-6 w-px bg-line" aria-hidden="true" />
             </>
           )}
           <div className="cluster flex items-center gap-0.5 rounded-full p-1">
@@ -105,7 +107,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
 
       {/* Phone search: a second row only while searching, so the bar stays one line the rest of the time */}
       {searchOpen && (
-        <div className="flex items-center gap-2 border-t border-separator px-3 py-2 md:hidden">
+        <div className="flex items-center gap-2 border-t border-line px-3 py-2 md:hidden">
           <div className="min-w-0 flex-1"><GlobalSearch autoFocus onDismiss={() => setSearchOpen(false)} /></div>
           <button type="button" onClick={() => setSearchOpen(false)} className="h-11 shrink-0 rounded-md px-2 text-callout font-semibold text-accent-ink transition-colors hover:bg-sunken">Cancel</button>
         </div>

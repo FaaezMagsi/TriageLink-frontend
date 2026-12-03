@@ -15,12 +15,12 @@ interface Props {
 export function ArrivalsChart({ data, rangeLabel, priority, daily, stats }: Props) {
   const sum = data.reduce((a, d) => a + d.total, 0)
   return (
-    <Card padding="lg" className="flex h-full flex-col">
+    <Card className="flex h-full flex-col">
       <CardHeader
         title="Patient arrivals"
         description={`${sum} ${priority === 'all' ? '' : priority.toLowerCase() + '-priority '}arrivals ${rangeLabel}, per ${daily ? 'day' : 'hour'}.`}
       />
-      <div className="h-64 flex-1" role="img" aria-label={`Patient arrivals per ${daily ? 'day' : 'hour'}, ${sum} in total`}>
+      <div className="h-chart flex-1" role="img" aria-label={`Patient arrivals per ${daily ? 'day' : 'hour'}, ${sum} in total`}>
         <MeasuredChart reveal={{ id: 'arrivals', kind: 'draw' }}>
           <AreaChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
             <defs>
@@ -47,7 +47,7 @@ export function ArrivalsChart({ data, rangeLabel, priority, daily, stats }: Prop
       </div>
       <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-line pt-5">
         {[['Arrived', stats.arrived], ['In treatment now', stats.inTreatment], ['Discharged', stats.discharged]].map(([l, v]) => (
-          <div key={l}><dt className="text-footnote text-muted">{l}</dt><dd className="num text-title3 text-ink">{v}</dd></div>
+          <div key={l}><dt className="text-footnote text-muted">{l}</dt><dd className="num mt-0.5 text-title2 text-ink">{v}</dd></div>
         ))}
       </dl>
     </Card>

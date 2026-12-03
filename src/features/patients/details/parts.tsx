@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
 import { Lock, Info } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { FlagBadge } from '@/components/ui'
+import { FlagBadge, Notice } from '@/components/ui'
 import { CategoryBadge, VerificationStatusLabel } from '@/components/validation/badges'
 import type { InitialField } from './initial-fields'
 
 export function Rows({ rows, className }: { rows: [string, ReactNode][]; className?: string }) {
   return (
-    <dl className={cn('divide-y divide-separator text-callout', className)}>
+    <dl className={cn('divide-y divide-line text-callout', className)}>
       {rows.map(([k, v]) => (
         <div key={k} className="grid grid-cols-[minmax(0,8.5rem)_1fr] gap-x-5 py-3 first:pt-0 last:pb-0">
           <dt className="text-muted">{k}</dt>
@@ -22,13 +22,7 @@ export const Pending = ({ children = 'Not recorded yet' }: { children?: ReactNod
 
 /** Explains which side of the line a tab sits on. */
 export function Scope({ kind, children }: { kind: 'initial' | 'post' | 'info'; children: ReactNode }) {
-  const Icon = kind === 'post' ? Lock : Info
-  return (
-    <div className={cn('flex items-start gap-3 rounded-md px-4 py-3 text-callout', kind === 'post' ? 'border border-dashed border-[var(--line-strong)] bg-sunken text-ink-2' : 'bg-sunken text-ink-2')}>
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-      <p>{children}</p>
-    </div>
-  )
+  return <Notice tone={kind === 'post' ? 'outside' : 'info'} icon={kind === 'post' ? Lock : Info}>{children}</Notice>
 }
 
 export function ValueCell({ x }: { x: InitialField }) {

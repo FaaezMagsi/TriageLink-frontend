@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { Modal, PrimaryButton, SecondaryButton, SeverityBadge } from '@/components/ui'
+import { Modal, PrimaryButton, SecondaryButton } from '@/components/ui'
+import { LivePriority } from '@/features/patients/PatientPriority'
 import type { Encounter } from '@/data/mock'
 import { formatClock, formatRelative } from '@/lib/time'
 import { ROUTES } from '@/app/routes'
@@ -23,7 +24,7 @@ export function PatientQuickView({ patient, now, onClose }: { patient: Encounter
     >
       {p && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-callout">
-          <dt className="text-muted">Priority</dt><dd><SeverityBadge level={p.priority} /></dd>
+          <dt className="text-muted">Priority</dt><dd><LivePriority e={p} inline /></dd>
           <dt className="text-muted">Status</dt><dd className="font-medium text-ink">{p.status}</dd>
           <dt className="text-muted">Complaint</dt><dd className="font-medium text-ink">{p.complaint}</dd>
           <dt className="text-muted">Arrived</dt><dd className="num font-medium text-ink">{formatClock(p.arrivedAt)} · {formatRelative(now, p.arrivedAt)}</dd>

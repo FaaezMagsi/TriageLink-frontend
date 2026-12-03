@@ -8,18 +8,20 @@ import type { Severity } from '@/types/triage'
 
 interface Props {
   data: { priority: Severity; count: number; share: number }[]
+  /** Arrivals in the range that have no priority, so they are not in the chart. */
+  none: number
   rangeLabel: string
   priority: PriorityFilter
   onPriority: (p: PriorityFilter) => void
 }
 
-export function TriageDonut({ data, rangeLabel, priority, onPriority }: Props) {
+export function TriageDonut({ data, none, rangeLabel, priority, onPriority }: Props) {
   const total = data.reduce((a, d) => a + d.count, 0)
   const summary = data.map((d) => `${d.priority} ${d.count}`).join(', ')
   return (
-    <Card padding="lg" className="flex h-full flex-col">
+    <Card className="flex h-full flex-col">
       <CardHeader title="Triage distribution" description={`Priority mix of patients who arrived ${rangeLabel}.`} />
-      <div className="relative mx-auto h-56 w-full max-w-64" role="img" aria-label={`Triage distribution: ${summary}. Total ${total}.`}>
+      <div className="relative mx-auto h-chart-sm w-full max-w-64" role="img" aria-label={`Triage distribution: ${summary}. Total ${total}.`}>
         <MeasuredChart reveal={{ id: 'triage-donut', kind: 'sweep' }}>
           <PieChart accessibilityLayer={false}>
             <Pie rootTabIndex={-1} data={data} dataKey="count" nameKey="priority" innerRadius="68%" outerRadius="100%" paddingAngle={total ? 3 : 0} cornerRadius={8} stroke="none" startAngle={90} endAngle={-270} isAnimationActive={false}>
@@ -55,6 +57,7 @@ export function TriageDonut({ data, rangeLabel, priority, onPriority }: Props) {
           )
         })}
       </ul>
+      {none > 0 && <p className="mt-3 text-footnote text-muted">Not shown: <span className="num">{none}</span> discharged {none === 1 ? 'patient' : 'patients'} with no priority recorded.</p>}
       <p className="mt-3 text-footnote text-muted">Selecting a priority here works like the priority control at the top.</p>
     </Card>
   )

@@ -18,7 +18,7 @@ export function VitalSummary({ entered, issues, columns }: { entered: Entered; i
     ['T', v.Temperature_C == null ? '–' : `${v.Temperature_C}°`, open.has('Temperature_C')],
   ]
   return (
-    <span className={cn('num gap-x-3 gap-y-0.5 text-callout text-ink', columns ? 'inline-grid grid-cols-[auto_auto] justify-start gap-x-2 text-footnote min-[1400px]:gap-x-3 min-[1400px]:text-callout' : 'inline-flex flex-wrap')}>
+    <span className={cn('num gap-x-3 gap-y-0.5 text-callout text-ink', columns ? 'inline-grid grid-cols-[auto_auto] justify-start gap-x-2 text-footnote wide:gap-x-3 wide:text-callout' : 'inline-flex flex-wrap')}>
       {parts.map(([k, val, flag]) => <span key={k} className="whitespace-nowrap"><span className="text-muted">{k} </span>{val}{flag && <TriangleAlert className="ml-1 inline size-3.5 text-mod" aria-label={`${k} unverified`} />}</span>)}
     </span>
   )

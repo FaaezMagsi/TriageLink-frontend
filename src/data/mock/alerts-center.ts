@@ -1,9 +1,16 @@
 import type { Severity } from '@/types/triage'
+import type { TriageView } from '@/lib/ml'
 import { CATEGORY_META, isOpen } from '@/lib/validation'
 import type { Overrides } from '@/lib/verification'
 import { hashId } from './anomalies'
 import { baseIssues, resolveIssues, SYSTEM_STAFF } from './issues'
+import type { PriorityOf } from './selectors'
 import type { Encounter, Snapshot } from './types'
+
+type Triage = (e: Encounter) => Pick<TriageView, 'decision' | 'ml' | 'events'>
+
+/** The first time staff set this patient to Critical in this session, if they did. */
+const criticalSetAt = (t: ReturnType<Triage>) => t.events.filter((x) => x.action === 'confirm' && x.priority === 'Critical').reduce<number | null>((first, x) => (first == null || x.at < first ? x.at : first), null)
 
 /** Alert centre model. Alerts are derived from the simulated patients, so they always agree with the rest of the app.
  *  Everything here is simulated demonstration data. */
@@ -18,7 +25,9 @@ export const isDataAlert = (k: AlertKind) => k === 'missing' || k === 'unverifie
 
 export type AlertStatus = 'open' | 'acknowledged' | 'resolved'
 export interface AlertEvent { id: string; at: number; staff: string; action: 'created' | 'acknowledged' | 'resolved'; note?: string }
-export interface AlertOverride { status: AlertStatus; events: AlertEvent[] }
+export interface AlertOverride { status: AlertStatus; events: AlertEvent[]
+  /** Whether a seeded acknowledgement was already on the alert when staff first acted. */
+  seededAck: boolean }
 export type AlertOverrides = Record<string, AlertOverride>
 
 export interface CenterAlert {
@@ -27,7 +36,6 @@ export interface CenterAlert {
   severity: Severity
   patientId: string
   name: string
-  patientPriority: Severity
   description: string
   createdAt: number
   status: AlertStatus
@@ -38,31 +46,41 @@ export interface CenterAlert {
 
 const MIN = 60_000
 const NURSES = ['Nurse Ayesha Khan (demo)', 'Nurse Bilal Hussain (demo)', 'Nurse Rubina Shah (demo)', 'Nurse Imran Qureshi (demo)']
-const SEV: Record<AlertKind, (e: Encounter) => Severity> = {
+const urgent = (p: Severity | null) => p === 'Critical' || p === 'High'
+/** How serious the alert is, given the patient's priority right now. */
+const SEV: Record<AlertKind, (p: Severity | null) => Severity> = {
   critical: () => 'Critical',
   escalation: () => 'High',
-  review: (e) => (e.priority === 'Critical' ? 'Critical' : 'High'),
-  vitals: (e) => (e.priority === 'Critical' || e.priority === 'High' ? 'High' : 'Moderate'),
-  unverified: (e) => (e.priority === 'Critical' || e.priority === 'High' ? 'High' : 'Moderate'),
+  review: (p) => (p === 'Critical' ? 'Critical' : 'High'),
+  vitals: (p) => (urgent(p) ? 'High' : 'Moderate'),
+  unverified: (p) => (urgent(p) ? 'High' : 'Moderate'),
   missing: () => 'Moderate',
 }
 export const SEVERITY_ORDER: Severity[] = ['Critical', 'High', 'Moderate', 'Low']
 export const WINDOW_MS = 24 * 60 * MIN
 
-function build(e: Encounter, kind: AlertKind, vo: Overrides, ao: AlertOverrides): CenterAlert | null {
+function build(e: Encounter, kind: AlertKind, vo: Overrides, ao: AlertOverrides, triage: Triage, priorityOf: PriorityOf): CenterAlert | null {
   const id = `${kind}:${e.id}`
   const h = hashId(id)
   const nurse = NURSES[h % NURSES.length]!
   const clinical = e.doctor ?? 'Charge nurse (demo)'
-  let createdAt = e.arrivedAt + MIN
+  let createdAt = e.arrivedAt
   let description = ''
   let staff = clinical
   let autoResolved: { at: number; staff: string; note: string } | null = null
 
-  if (kind === 'critical') { createdAt = e.times.triagedAt; description = `${e.complaint}. Recorded as Critical priority.` }
-  else if (kind === 'vitals') { createdAt = e.arrivedAt + 2 * MIN; description = `${e.flag}. Flagged vital sign.` }
-  else if (kind === 'review') { createdAt = e.arrivedAt + 10 * MIN; description = `Waiting ${e.waitedMin} min for urgent review. ${e.complaint}.` }
-  else if (kind === 'escalation') { createdAt = e.arrivedAt + 20 * MIN; description = e.escalationNote ?? 'Escalated.' }
+  if (kind === 'critical') {
+    const view = triage(e)
+    const { decision, ml } = view
+    const confirmed = decision?.priority === 'Critical'
+    createdAt = ml.predicted === 'Critical' ? Math.min(e.times.triagedAt, ml.assessedAt ?? e.times.triagedAt) : criticalSetAt(view) ?? decision?.at ?? e.arrivedAt
+    description = `${e.complaint}. ${confirmed ? 'Clinician-confirmed Critical priority.' : !decision ? 'Simulated ML category Critical, not confirmed.' : ml.predicted === 'Critical' ? `Simulated ML suggested Critical; a clinician confirmed ${decision.priority}.` : `Changed from Critical to ${decision.priority} by a clinician.`}`
+    // A clinician who decides otherwise closes the alert. It stays in the history instead of vanishing.
+    if (decision && !confirmed) autoResolved = { at: decision.at, staff: decision.by, note: `Closed when a clinician confirmed ${decision.priority}.` }
+  }
+  else if (kind === 'vitals') { description = `${e.flag}. Flagged vital sign.` }
+  else if (kind === 'review') { createdAt = e.times.reviewDueAt ?? e.arrivedAt; description = `Waiting ${e.waitedMin} min for urgent review. ${e.complaint}.` }
+  else if (kind === 'escalation') { createdAt = e.times.escalatedAt ?? e.arrivedAt; description = e.escalationNote ?? 'Escalated.' }
   else {
     staff = nurse
     const base = baseIssues(e).filter((i) => (kind === 'missing' ? i.category === 'missing' : CATEGORY_META[i.category].blocksModel))
@@ -83,23 +101,30 @@ function build(e: Encounter, kind: AlertKind, vo: Overrides, ao: AlertOverrides)
   let resolvedAt: number | null = null
   if (autoResolved) { status = 'resolved'; resolvedAt = autoResolved.at; events.push({ id: `${id}:r`, at: autoResolved.at, staff: autoResolved.staff, action: 'resolved', note: autoResolved.note }) }
   else if (e.status === 'Discharged' && !isDataAlert(kind)) { status = 'resolved'; resolvedAt = e.times.endAt; events.push({ id: `${id}:r`, at: e.times.endAt, staff: clinical, action: 'resolved', note: 'Closed when the patient was discharged.' }) }
-  else if (h % 100 < 35) { status = 'acknowledged'; events.push({ id: `${id}:a`, at: createdAt + (3 + (h % 9)) * MIN, staff: clinical, action: 'acknowledged' }) }
 
   const ov = ao[id]
-  if (ov) { status = ov.status; events.push(...ov.events); if (ov.status === 'resolved') resolvedAt = ov.events[ov.events.length - 1]!.at }
-  return { id, kind, severity: SEV[kind](e), patientId: e.id, name: e.name, patientPriority: e.priority, description, createdAt, status, staff, events, resolvedAt }
+  // The seeded acknowledgement only exists once its time has come, and never appears after staff have acted.
+  const ackAt = createdAt + (3 + (h % 9)) * MIN
+  if (status === 'open' && h % 100 < 35 && (ov ? ov.seededAck : ackAt <= e.asOf)) { status = 'acknowledged'; events.push({ id: `${id}:a`, at: ackAt, staff: clinical, action: 'acknowledged' }) }
+  if (ov) {
+    events.push(...ov.events)
+    // An earlier acknowledgement cannot reopen an alert that has since closed itself.
+    if (!autoResolved || ov.status === 'resolved') status = ov.status
+    if (ov.status === 'resolved') resolvedAt = ov.events[ov.events.length - 1]!.at
+  }
+  return { id, kind, severity: SEV[kind](priorityOf(e)), patientId: e.id, name: e.name, description, createdAt, status, staff, events, resolvedAt }
 }
 
-const applies = (e: Encounter, k: AlertKind) => (k === 'critical' ? e.priority === 'Critical' : k === 'vitals' ? !!e.flag : k === 'review' ? e.urgentReview : k === 'escalation' ? e.escalated : true)
+const applies = (e: Encounter, k: AlertKind, triage: Triage, priorityOf: PriorityOf) => (k === 'critical' ? priorityOf(e) === 'Critical' || triage(e).ml.predicted === 'Critical' || criticalSetAt(triage(e)) != null : k === 'vitals' ? !!e.flag : k === 'review' ? e.urgentReview : k === 'escalation' ? e.escalated : true)
 
 /** Alerts for patients who arrived in the last 24 hours. */
-export function deriveAlerts(s: Snapshot, vo: Overrides, ao: AlertOverrides): CenterAlert[] {
+export function deriveAlerts(s: Snapshot, vo: Overrides, ao: AlertOverrides, triage: Triage, priorityOf: PriorityOf): CenterAlert[] {
   const out: CenterAlert[] = []
   for (const e of s.encounters) {
     if (e.arrivedAt < s.now - WINDOW_MS) break
     for (const k of ALERT_KINDS) {
-      if (!applies(e, k)) continue
-      const a = build(e, k, vo, ao)
+      if (!applies(e, k, triage, priorityOf)) continue
+      const a = build(e, k, vo, ao, triage, priorityOf)
       if (a) out.push(a)
     }
   }

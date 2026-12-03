@@ -23,11 +23,11 @@ export function DepartmentStatus() {
     { to: ROUTES.mci.path, label: 'MCI status', sub: 'Mass casualty incident', value: !incident ? 'Not active' : incident.status === 'active' ? 'Active' : 'Stood down', Icon: Siren },
   ]
   return (
-    <Card padding="lg" className="h-full">
+    <Card className="h-full">
       <CardHeader title="Department status" />
       <ul className="-mx-2 flex flex-col">
         {rows.map(({ to, label, sub, value, Icon }) => (
-          <li key={to} className="border-t border-separator first:border-t-0">
+          <li key={to} className="border-t border-line first:border-t-0">
             <Link to={to} className="group flex items-center gap-3 rounded-md px-2 py-3.5 transition-colors hover:bg-sunken">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sunken text-ink-2"><Icon className="size-5" aria-hidden="true" /></span>
               <span className="min-w-0 flex-1"><span className="block text-callout font-semibold text-ink">{label}</span><span className="block text-footnote text-muted">{sub}</span></span>

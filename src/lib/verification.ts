@@ -15,7 +15,9 @@ export interface PatientIssue extends ValueIssue {
   history: IssueEvent[]
 }
 
-export interface IssueOverride { status: VerificationStatus; corrected: number | null; events: IssueEvent[] }
+export interface IssueOverride { status: VerificationStatus; corrected: number | null; events: IssueEvent[]
+  /** How many seeded history steps staff could see when they first acted. */
+  seeded: number }
 export type Overrides = Record<string, IssueOverride>
 
 export const issueKey = (patientId: string, field: FieldKey) => `${patientId}:${field}`

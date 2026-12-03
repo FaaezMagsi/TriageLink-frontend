@@ -164,7 +164,7 @@ export function Select({ className, children, value, defaultValue, disabled, id,
             exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
             style={{ transformOrigin: `${place.end ? 'right' : 'left'} ${place.up ? 'bottom' : 'top'}` }}
             className={cn(
-              'absolute z-50 max-h-72 w-max min-w-full max-w-[min(24rem,90vw)] scroll-shadow-y [--scroll-bg:var(--raised)] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-lg [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]',
+              'absolute z-50 max-h-72 w-max min-w-full max-w-[min(24rem,90vw)] scroll-shadow-y [--scroll-bg:var(--raised)] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-lg [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]',
               place.up ? 'bottom-full mb-2' : 'top-full mt-2',
               place.end ? 'right-0' : 'left-0',
             )}
@@ -183,7 +183,7 @@ export function Select({ className, children, value, defaultValue, disabled, id,
                   onPointerDown={(e) => e.preventDefault()}
                   onClick={() => choose(it)}
                   className={cn(
-                    'flex min-h-10 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-callout transition-[color,background-color,transform] active:scale-[0.985] pointer-coarse:min-h-11',
+                    'flex min-h-10 cursor-pointer items-center justify-between gap-6 rounded-xl px-3 text-callout transition-[color,background-color,transform] active:scale-[0.985] pointer-coarse:min-h-11',
                     isSel ? 'font-semibold text-ink' : 'font-medium text-ink-2',
                     active === i && !it.disabled && 'bg-accent-tint-hover text-ink',
                     it.disabled && 'cursor-not-allowed text-muted opacity-60',

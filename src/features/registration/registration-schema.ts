@@ -1,3 +1,4 @@
+import { demoNow } from '@/data/mock/demo-clock'
 import { z } from 'zod'
 import { DATASET_LISTS } from '@/data/mock'
 
@@ -24,7 +25,7 @@ export const registrationSchema = z
     address: z.string().trim().min(5, 'Enter the home address.').max(200, 'Use 200 characters or fewer.'),
 
     arrivalMode: z.string({ error: 'Choose how the patient arrived.' }).refine((v) => DATASET_LISTS.arrivalModes.includes(v), 'Choose how the patient arrived.'),
-    arrivalAt: z.string().min(1, 'Enter the arrival date and time.').refine((v) => Date.parse(v) <= Date.now() + 5 * 60_000, 'Arrival time cannot be in the future.'),
+    arrivalAt: z.string().min(1, 'Enter the arrival date and time.').refine((v) => Date.parse(v) <= demoNow() + 5 * 60_000, 'Arrival time cannot be in the future.'),
     chiefComplaint: z.string({ error: 'Choose a chief complaint.' }).refine((v) => DATASET_LISTS.complaints.includes(v), 'Choose a chief complaint from the list.'),
     medicalHistory: z.array(z.string()).min(1, 'Choose at least one option, or None reported.'),
     allergies: z.string().trim().min(1, 'Write "None known" if the patient has no known allergies.').max(200, 'Use 200 characters or fewer.'),

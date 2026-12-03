@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import { notifications, useDemoData } from '@/data/mock'
-import { Dropdown, IconButton, SeverityBadge, useDropdownClose } from '@/components/ui'
+import { Dropdown, IconButton, useDropdownClose } from '@/components/ui'
+import { LivePriority } from '@/features/patients/PatientPriority'
+import { usePriorityOf } from '@/features/patients/usePriorityOf'
 import { ROUTES } from '@/app/routes'
 import { formatRelative } from '@/lib/time'
 import { cn } from '@/lib/cn'
@@ -10,7 +12,7 @@ import { cn } from '@/lib/cn'
 function Items({ read, onRead }: { read: Set<string>; onRead: (id: string) => void }) {
   const { snapshot } = useDemoData()
   const close = useDropdownClose()
-  const list = notifications(snapshot)
+  const list = notifications(snapshot, usePriorityOf())
   return (
     <ul className="scroll-shadow-y max-h-[min(24rem,60dvh)] overflow-y-auto [--scroll-bg:var(--raised)]">
       {list.length === 0 && <li className="px-3 py-8 text-center text-callout text-muted">Nothing needs attention right now.</li>}
@@ -25,7 +27,7 @@ function Items({ read, onRead }: { read: Set<string>; onRead: (id: string) => vo
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                  <SeverityBadge level={n.level} />
+                  <LivePriority e={n.encounter} inline />
                   {unread && <span className="sr-only">Unread</span>}
                 </span>
                 <span className="text-footnote text-muted">{formatRelative(snapshot.now, n.at)}</span>
@@ -50,7 +52,7 @@ function ViewAll() {
 export function NotificationsMenu() {
   const { snapshot } = useDemoData()
   const [read, setRead] = useState<Set<string>>(new Set())
-  const list = notifications(snapshot)
+  const list = notifications(snapshot, usePriorityOf())
   const unread = list.filter((n) => !read.has(n.id)).length
   return (
     <Dropdown

@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react'
+import type { Encounter } from '@/data/mock'
+import { LivePriority } from '@/features/patients/PatientPriority'
+import { usePriorityOf } from '@/features/patients/usePriorityOf'
+import { useCallback, useMemo, useState } from 'react'
+import { ShieldCheck } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Card, CardHeader, EmptyState, PageHeader, SegmentedControl, Select, SeverityBadge, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge } from '@/components/ui'
+import { Card, CardHeader, EmptyState, PageHeader, SegmentedControl, Select, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, StatTile, Pagination, TextLink } from '@/components/ui'
 import { useDemoData, RANGES, type RangeKey } from '@/data/mock'
 import { CATEGORIES, CATEGORY_META, FIELD_BY_KEY, FIELDS, isOpen, type IssueCategory } from '@/lib/validation'
 import { CategoryBadge, PatientDataFlag, VerificationStatusLabel } from '@/components/validation/badges'
@@ -16,10 +18,6 @@ const LABELS = ['Today', '7 days', '30 days'] as const
 const KEYS: Record<(typeof LABELS)[number], RangeKey> = { Today: 'today', '7 days': '7d', '30 days': '30d' }
 const SIZE = 10
 
-function Stat({ label, value, hint }: { label: string; value: number; hint: string }) {
-  return <Card padding="md"><p className="text-callout text-muted">{label}</p><p className="num mt-2 text-largetitle text-ink">{value.toLocaleString()}</p><p className="mt-1 text-footnote text-muted">{hint}</p></Card>
-}
-
 export function DataQualityDashboard() {
   const { snapshot } = useDemoData()
   const { overrides, actions } = useVerification()
@@ -31,10 +29,12 @@ export function DataQualityDashboard() {
   const rangeLong = RANGES.find((r) => r.value === range)!.long
 
   const st = useMemo(() => qualityStats(snapshot, range, overrides), [snapshot, range, overrides])
+  const priorityOf = usePriorityOf()
+  const rank = useCallback((e: Encounter) => { const level = priorityOf(e); return level ? PRIORITY_RANK[level] : 4 }, [priorityOf])
   const rows = useMemo(() => st.rows
     .filter((r) => (onlyOpen ? r.summary.state === 'requires' : true))
     .filter((r) => category === 'all' || r.issues.some((i) => i.category === category && (!onlyOpen || isOpen(i.status))))
-    .sort((a, b) => PRIORITY_RANK[a.encounter.priority] - PRIORITY_RANK[b.encounter.priority] || b.encounter.arrivedAt - a.encounter.arrivedAt), [st, onlyOpen, category])
+    .sort((a, b) => rank(a.encounter) - rank(b.encounter) || b.encounter.arrivedAt - a.encounter.arrivedAt), [st, onlyOpen, category, rank])
   const pages = Math.max(1, Math.ceil(rows.length / SIZE))
   const p = Math.min(page, pages)
   const shown = rows.slice((p - 1) * SIZE, p * SIZE)
@@ -45,19 +45,19 @@ export function DataQualityDashboard() {
       <PageHeader title="Data Quality" description={`Values that are missing, impossible, suspicious or in the wrong unit, for ${rangeLong}. Nothing is corrected automatically.`} badge={<SimulatedBadge label={`Demo data${actions > 0 ? ` · ${actions} staff ${actions === 1 ? 'action' : 'actions'} this session`.slice(0) : ''}`} />} />
       <SegmentedControl label="Date range" options={LABELS} value={label} onChange={(l) => { setLabel(l); setPage(1) }} className="w-full sm:w-[22rem]" />
 
-      <section aria-label="Data quality summary" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        <Stat label="Total records" value={st.total} hint={`${clean.toLocaleString()} have no flagged values`} />
-        <Stat label="Require verification" value={st.requiring} hint="At least one open flag" />
-        <Stat label="Invalid values" value={st.open.invalid} hint="Open. Impossible readings" />
-        <Stat label="Missing values" value={st.open.missing} hint="Open. Nothing recorded" />
-        <Stat label="Suspicious values" value={st.open.suspicious} hint="Open. Outside the usual range" />
-        <Stat label="Verified records" value={st.verified} hint="Every flag resolved by staff" />
-        <Stat label="Pending verification" value={st.pending} hint="Sent for a second check" />
-        <Stat label="Corrected values" value={st.corrected} hint="Replaced by staff. Originals kept" />
+      <section aria-label="Data quality summary" className="grid grid-cols-2 gap-tiles lg:grid-cols-4">
+        <StatTile label="Total records" value={st.total} hint={`${clean.toLocaleString()} have no flagged values`} />
+        <StatTile label="Require verification" value={st.requiring} hint="At least one open flag" />
+        <StatTile label="Invalid values" value={st.open.invalid} hint="Open. Impossible readings" />
+        <StatTile label="Missing values" value={st.open.missing} hint="Open. Nothing recorded" />
+        <StatTile label="Suspicious values" value={st.open.suspicious} hint="Open. Outside the usual range" />
+        <StatTile label="Verified records" value={st.verified} hint="Every flag resolved by staff" />
+        <StatTile label="Pending verification" value={st.pending} hint="Sent for a second check" />
+        <StatTile label="Corrected values" value={st.corrected} hint="Replaced by staff. Originals kept" />
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <Card padding="lg" className="min-w-0">
+      <div className="grid grid-cols-1 gap-section lg:grid-cols-[1.1fr_1fr]">
+        <Card className="min-w-0">
           <CardHeader title="By category" description="Open means not yet resolved by staff." />
           <ul className="flex flex-col divide-y divide-line">
             {CATEGORIES.map((c) => (
@@ -68,7 +68,7 @@ export function DataQualityDashboard() {
             ))}
           </ul>
         </Card>
-        <Card padding="lg" className="min-w-0">
+        <Card className="min-w-0">
           <CardHeader title="How a value is judged" description="Rules used by registration and every patient screen." />
           <TableWrap><Table className="min-w-0">
             <caption className="sr-only">Demonstration validation limits</caption>
@@ -79,7 +79,7 @@ export function DataQualityDashboard() {
         </Card>
       </div>
 
-      <Card padding="lg">
+      <Card>
         <CardHeader title="Records to review" description="Highest priority first. Open a record to verify, edit or mark values as reviewed." />
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
           <label className="flex items-center gap-3 text-callout text-ink-2"><span className="font-semibold text-muted">Category</span>
@@ -101,8 +101,8 @@ export function DataQualityDashboard() {
                 <TBody>
                   {shown.map(({ encounter: e, issues, summary }) => (
                     <TR key={e.id}>
-                      <TD className="whitespace-nowrap"><Link to={`${ROUTES.patientDetails.path.replace(':id', e.id)}?tab=quality`} className="font-semibold text-ink hover:underline">{e.name}</Link><span className="num block text-footnote text-muted">{e.id}</span></TD>
-                      <TD><SeverityBadge level={e.priority} /></TD>
+                      <TD className="whitespace-nowrap"><TextLink to={`${ROUTES.patientDetails.path.replace(':id', e.id)}?tab=quality`}>{e.name}</TextLink><span className="num block text-footnote text-muted">{e.id}</span></TD>
+                      <TD><LivePriority e={e} /></TD>
                       <TD>
                         <ul className="flex flex-col gap-1.5">
                           {issues.slice(0, 3).map((i) => <li key={i.key} className="flex flex-wrap items-center gap-2 text-callout"><span className="num font-medium text-ink">{FIELD_BY_KEY[i.field].short} {i.original == null ? 'missing' : i.original}</span><CategoryBadge category={i.category} className="px-2.5 py-0.5" /></li>)}
@@ -116,13 +116,7 @@ export function DataQualityDashboard() {
                 </TBody>
               </Table>
             </TableWrap>
-            <nav aria-label="Pagination" className="mt-5 flex items-center justify-between gap-4">
-              <p className="text-callout text-muted" aria-live="polite">{rows.length.toLocaleString()} records · page {p} of {pages}</p>
-              <div className="flex gap-2">
-                <button type="button" aria-label="Previous page" disabled={p === 1} onClick={() => setPage(p - 1)} className="grid size-11 place-items-center rounded-full bg-sunken hover:bg-line disabled:opacity-40"><ChevronLeft className="size-5" aria-hidden="true" /></button>
-                <button type="button" aria-label="Next page" disabled={p === pages} onClick={() => setPage(p + 1)} className="grid size-11 place-items-center rounded-full bg-sunken hover:bg-line disabled:opacity-40"><ChevronRight className="size-5" aria-hidden="true" /></button>
-              </div>
-            </nav>
+            <div className="mt-5"><Pagination page={p} pages={pages} onPage={setPage} summary={`${rows.length.toLocaleString()} records`} /></div>
           </>
         )}
       </Card>
