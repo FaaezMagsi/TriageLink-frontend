@@ -1,0 +1,444 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "./tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Map tokens to Tailwind utilities: bg-surface, text-muted, border-line, bg-error-tint, p-card, ... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-separator: var(--separator);
+  --color-border-strong: var(--border);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control: var(--control);
+  --color-focus: var(--focus);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-hover: var(--accent-tint-hover);
+  --color-accent-tint-active: var(--accent-tint-active);
+
+  /* Severity: clinical priority only */
+  --color-crit: var(--crit);  --color-crit-tint: var(--crit-tint);  --color-crit-dot: var(--crit-dot);
+  --color-crit-tint-hover: var(--crit-tint-hover);  --color-crit-tint-active: var(--crit-tint-active);
+  --color-crit-solid: var(--crit-solid);  --color-on-crit-solid: var(--on-crit-solid);
+  --color-high: var(--high);  --color-high-tint: var(--high-tint);  --color-high-dot: var(--high-dot);
+  --color-mod: var(--mod);    --color-mod-tint: var(--mod-tint);    --color-mod-dot: var(--mod-dot);
+  --color-low: var(--low);    --color-low-tint: var(--low-tint);    --color-low-dot: var(--low-dot);
+
+  /* Status: outcomes and validation */
+  --color-success: var(--success);  --color-success-tint: var(--success-tint);  --color-success-dot: var(--success-dot);
+  --color-warning: var(--warning);  --color-warning-tint: var(--warning-tint);  --color-warning-dot: var(--warning-dot);
+  --color-error: var(--error);      --color-error-tint: var(--error-tint);      --color-error-dot: var(--error-dot);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+
+  --shadow-xs: var(--sh-xs);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+  --shadow-primary: var(--sh-primary);
+
+  /* Spacing roles: px-page-x, py-page-y, gap-section, p-card, gap-form, px-row-x, h-nav-row ... */
+  --spacing-page-x: var(--space-page-x);
+  --spacing-page-y: var(--space-page-y);
+  --spacing-section: var(--space-section);
+  --spacing-card: var(--space-card);
+  --spacing-card-lg: var(--space-card-lg);
+  --spacing-form: var(--space-form);
+  --spacing-row-x: var(--space-row-x);
+  --spacing-row-y: var(--space-row-y);
+  --spacing-nav-row: var(--space-nav-row);
+  --spacing-nav-gap: var(--space-nav-gap);
+  --spacing-tabbar: var(--space-tabbar);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", system-ui, sans-serif;
+
+  /* Type scale. Names follow Apple's; sizes come from tokens.css.
+     largetitle/value 36 · title1 page 28 · title2 section 22 · title3 card 18 · headline 16/600 ·
+     body 16 · callout supporting 15 · footnote label 13 · caption meta 12 */
+  --text-largetitle: var(--fs-display);   --text-largetitle--line-height: 1.1;   --text-largetitle--letter-spacing: -0.03em;  --text-largetitle--font-weight: 600;
+  --text-value: var(--fs-value);          --text-value--line-height: 1;          --text-value--letter-spacing: -0.03em;       --text-value--font-weight: 600;
+  --text-title1: var(--fs-page);          --text-title1--line-height: 1.15;      --text-title1--letter-spacing: -0.025em;     --text-title1--font-weight: 600;
+  --text-title2: var(--fs-section);       --text-title2--line-height: 1.2;       --text-title2--letter-spacing: -0.02em;      --text-title2--font-weight: 600;
+  --text-title3: var(--fs-card);          --text-title3--line-height: 1.25;      --text-title3--letter-spacing: -0.015em;     --text-title3--font-weight: 600;
+  --text-headline: var(--fs-headline);    --text-headline--line-height: 1.35;    --text-headline--letter-spacing: -0.012em;   --text-headline--font-weight: 600;
+  --text-body: var(--fs-body);            --text-body--line-height: 1.5;         --text-body--letter-spacing: -0.01em;
+  --text-callout: var(--fs-supporting);   --text-callout--line-height: 1.45;     --text-callout--letter-spacing: -0.008em;
+  --text-footnote: var(--fs-label);       --text-footnote--line-height: 1.4;
+  --text-caption: var(--fs-meta);         --text-caption--line-height: 1.35;
+}
+
+@layer base {
+  /* Inside the app the scrollbar track is always present (class set by AppShell). Without this, going from a long screen to a
+     short one moves everything sideways by the width of the scrollbar, which reads as the page rendering twice. */
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html.app-scroll { overflow-y: scroll; }
+  html.dark { color-scheme: dark; }
+  html, body, #root { min-height: 100%; }
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* The canvas glow lives on its own fixed layer. A fixed background on the body is repainted on every scroll
+     frame, which is slow on weak devices; a separate layer is composited once and never repainted. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--canvas-glow);
+    transform: translateZ(0);
+  }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+
+  /* One keyboard focus indicator for the whole app: a solid 2px outline (>= 3:1 on every surface).
+     Outlines, unlike box-shadows, survive Windows High Contrast. */
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  ::selection { background: var(--accent-tint); color: var(--ink); }
+
+  /* ICONS. SF Symbols draw their line to match the weight of the text beside them, at every size.
+     Lucide scales its line with the icon, so small icons look thin and large ones heavy. Here the line is set in
+     screen pixels (non-scaling) and follows the surrounding text weight through --icon-px, which inherits. */
+  :root { --icon-px: 1.5px; }
+  .font-medium { --icon-px: 1.65px; }
+  .font-semibold, .font-bold { --icon-px: 1.85px; }
+  svg.lucide {
+    stroke-width: var(--icon-px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  svg.lucide :where(path, line, polyline, polygon, circle, rect, ellipse) { vector-effect: non-scaling-stroke; }
+  /* Optical size: a touch lighter when small, a touch heavier when large */
+  svg.lucide:where(.size-3, .size-3\.5) { stroke-width: calc(var(--icon-px) - 0.2px); }
+  svg.lucide:where(.size-6, .size-7, .size-8, .size-10, .size-12) { stroke-width: calc(var(--icon-px) + 0.2px); }
+  /* Icons that sit inside a line of text share its baseline */
+  svg.lucide.inline { vertical-align: -0.15em; }
+  /* Explicit weight from the Icon component */
+  svg.lucide[data-weight="regular"] { stroke-width: 1.5px; }
+  svg.lucide[data-weight="medium"] { stroke-width: 1.65px; }
+  svg.lucide[data-weight="semibold"] { stroke-width: 1.9px; }
+  /* Selected: Apple fills the symbol. A soft fill keeps the inner detail of each glyph readable. */
+  svg.lucide[data-filled] { fill: currentColor; fill-opacity: 0.2; }
+}
+
+/* MOTION. Everything here is short, springy at the end and never blocks input.
+   Durations: 140 ms press · 220 ms state · 380–520 ms entrance. One easing curve (--ease-ios) throughout. */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rise-sm { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes tip { from { opacity: 0; scale: 0.94; } to { opacity: 1; scale: 1; } }
+@keyframes island-in { from { opacity: 0; transform: translateY(-14px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes flash {
+  0% { background-color: var(--accent-tint-active); box-shadow: 0 0 0 6px var(--accent-tint-active); }
+  100% { background-color: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+@keyframes glow { 0%, 100% { opacity: 0; } 50% { opacity: 0.6; } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes vt-leave-left { to { opacity: 0; transform: translateX(-28px); } }
+@keyframes vt-leave-right { to { opacity: 0; transform: translateX(48px); } }
+@keyframes vt-from-right { from { opacity: 0; transform: translateX(56px); } }
+@keyframes vt-from-left { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes step-forward { from { opacity: 0; transform: translateX(32px); } }
+@keyframes step-back { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes tick-draw { from { stroke-dashoffset: 24; } }
+@keyframes vt-open { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); } to { clip-path: circle(160vmax at var(--vt-x, 50%) var(--vt-y, 50%)); } }
+@keyframes vt-recede { to { transform: scale(0.96); filter: brightness(0.82); } }
+@keyframes success-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } to { box-shadow: 0 0 0 22px transparent; } }
+@keyframes hero-float-a { 0%, 100% { transform: translateZ(-50px) translateY(0); } 50% { transform: translateZ(-50px) translateY(-9px); } }
+@keyframes hero-float-b { 0%, 100% { transform: translateZ(10px) translateY(0); } 50% { transform: translateZ(10px) translateY(-7px); } }
+@keyframes hero-float-c { 0%, 100% { transform: translateZ(80px) translateY(0); } 50% { transform: translateZ(80px) translateY(-11px); } }
+@keyframes hero-ecg { 0% { stroke-dashoffset: 420; opacity: 1; } 68% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@layer utilities {
+  .num { font-variant-numeric: tabular-nums; }
+  /* SCROLL REVEAL (see useScrollReveal). .rv is the hidden starting pose, .rv-in the arrival. */
+  .rv { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.985); will-change: opacity, transform; }
+  .rv.rv-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 620ms var(--ease-ios), transform 760ms var(--ease-ios);
+  }
+  /* LIVE CHANGE: a number or priority that has just changed glows softly, then settles. */
+  .animate-flash { border-radius: 8px; animation: flash 1400ms var(--ease-ios); }  /* SCROLL EDGES (pure CSS, no scripting): a soft shadow shows on whichever side has more to scroll to. */
+  .scroll-shadow-x, .scroll-shadow-y { --scroll-bg: var(--surface); background-color: var(--scroll-bg); background-repeat: no-repeat; }
+  .scroll-shadow-x {
+    background-image:
+      linear-gradient(to right, var(--scroll-bg) 30%, transparent), linear-gradient(to left, var(--scroll-bg) 30%, transparent),
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent), radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent);
+    background-position: left center, right center, left center, right center;
+    background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .scroll-shadow-y {
+    background-image:
+      linear-gradient(var(--scroll-bg) 30%, transparent), linear-gradient(to top, var(--scroll-bg) 30%, transparent),
+      radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.16), transparent), radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.16), transparent);
+    background-position: center top, center bottom, center top, center bottom;
+    background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px;
+    background-attachment: local, local, scroll, scroll;
+  }
+  /* SIGN-IN HERO (see Hero3D.tsx): frosted-glass cards at different depths, tilted in 3D. */
+  .hero-wrap { width: 22rem; height: 27.5rem; }
+  .hero-scene {
+    --tx: 0; --ty: 0;
+    position: absolute; inset: 0;
+    perspective: 1500px;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(9deg + var(--ty) * -5deg)) rotateY(calc(-15deg + var(--tx) * 7deg));
+    transition: transform 700ms var(--ease-ios);
+  }
+  .hero-glow { position: absolute; inset: -18% -12% -10%; background: radial-gradient(58% 52% at 56% 46%, rgb(140 74 134 / 0.32), transparent 72%); }
+  .hero-card {
+    position: absolute;
+    padding: 16px 18px;
+    border-radius: 22px;
+    color: #fff;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05));
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.1), 0 42px 60px -30px rgb(0 0 0 / 0.8);
+    will-change: transform;
+  }
+  .hero-a { left: 0; top: 0; width: 19rem; height: 10.5rem; transform: translateZ(-50px); animation: hero-float-a 9s ease-in-out infinite; }
+  .hero-b { left: 2.5rem; top: 9.4rem; width: 19rem; height: 12.5rem; transform: translateZ(10px); animation: hero-float-b 11s ease-in-out infinite; }
+  .hero-c { left: 0.25rem; top: 20.2rem; width: 11.5rem; height: 6.6rem; transform: translateZ(80px); animation: hero-float-c 8s ease-in-out infinite; }
+  .hero-ecg { stroke-dasharray: 420; stroke-dashoffset: 420; animation: hero-ecg 3.4s linear infinite; filter: drop-shadow(0 0 4px rgb(240 211 236 / 0.55)); }
+  @media (prefers-reduced-motion: reduce) { .hero-ecg { animation: none; stroke-dashoffset: 0; } }
+
+  @media print { .rv { opacity: 1 !important; transform: none !important; } }
+  /* Children arrive one after another, top to bottom. Only the first ten are staggered; the rest arrive together. */
+  .stagger > * { animation: rise 520ms var(--ease-ios) backwards; animation-delay: calc(var(--n, 0) * 55ms); }
+  .stagger > :nth-child(2) { --n: 1; } .stagger > :nth-child(3) { --n: 2; } .stagger > :nth-child(4) { --n: 3; }
+  .stagger > :nth-child(5) { --n: 4; } .stagger > :nth-child(6) { --n: 5; } .stagger > :nth-child(7) { --n: 6; }
+  .stagger > :nth-child(8) { --n: 7; } .stagger > :nth-child(n + 9) { --n: 8; }
+  /* Table rows settle in quickly, a hair apart. */
+  .rows-in > tr { animation: rise-sm 380ms var(--ease-ios) backwards; animation-delay: calc(var(--n, 0) * 28ms); }
+  .rows-in > tr:nth-child(2) { --n: 1; } .rows-in > tr:nth-child(3) { --n: 2; } .rows-in > tr:nth-child(4) { --n: 3; }
+  .rows-in > tr:nth-child(5) { --n: 4; } .rows-in > tr:nth-child(6) { --n: 5; } .rows-in > tr:nth-child(7) { --n: 6; }
+  .rows-in > tr:nth-child(8) { --n: 7; } .rows-in > tr:nth-child(9) { --n: 8; } .rows-in > tr:nth-child(n + 10) { --n: 9; }
+  .animate-panel { animation: rise-sm 320ms var(--ease-ios) backwards; }
+  /* Form steps arrive from the side you are heading to. */
+  .step-forward { animation: step-forward 380ms var(--ease-ios) backwards; }
+  .step-back { animation: step-back 380ms var(--ease-ios) backwards; }
+  /* A finished step's tick is drawn, not just shown. */
+  /* The one big success moment: the mark pops, one ring leaves it, then the tick is drawn. */
+  .success-mark { animation: pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1), success-ring 900ms 160ms var(--ease-ios); }
+  .success-mark .tick-draw path { animation-delay: 220ms; animation-duration: 520ms; }
+  .tick-draw path { stroke-dasharray: 24; animation: tick-draw 420ms 90ms var(--ease-ios) backwards; }
+  .animate-pop { animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .animate-tip { animation: tip 160ms var(--ease-ios); }
+  /* Cards you can open rise a little under the pointer, and press in on touch-down. */
+  .lift { transition: transform var(--dur-base) var(--ease-ios), box-shadow var(--dur-base) var(--ease-ios); }
+    .lift:active { transform: scale(0.985); transition-duration: 100ms; }
+  /* A soft light sweeps across loading placeholders. */
+  .skeleton {
+    background-color: var(--sunken);
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+  .transition-ios { transition-timing-function: var(--ease-ios); transition-duration: var(--dur-base); }
+}
+
+@layer components {
+  /* The only translucent surface: bars that float over scrolling content.
+     Falls back to a solid fill when blur is unsupported or the person asks for less transparency. */
+  .glass-bar { background: var(--bg); }
+  @supports (backdrop-filter: blur(1px)) {
+    .glass-bar { background: var(--glass); backdrop-filter: blur(var(--glass-blur)) saturate(1.4); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-bar { background: var(--bg); backdrop-filter: none; }
+  }
+
+  /* FIELDS. Inputs, selects and the search box share one soft edge: a gradient hairline drawn in the border box,
+     over an opaque fill. It deepens on hover, turns accent with a gentle halo on focus, and goes solid in
+     increased-contrast and forced-colour modes. */
+  .field {
+    --field-fill: var(--surface);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--field-fill), var(--field-fill)) padding-box,
+      linear-gradient(180deg, var(--field-top), var(--field-bottom)) border-box;
+    box-shadow: inset 0 1px 2px var(--field-inset), 0 1px 0 var(--field-lift);
+    transition: box-shadow var(--dur-base) var(--ease-ios);
+  }
+  .field:hover:not(:disabled) { --field-top: var(--field-top-hover); --field-bottom: var(--field-bottom-hover); }
+  .field:focus-visible, .field[aria-expanded="true"] {
+    outline: none;
+    --field-top: var(--accent); --field-bottom: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-tint-hover), inset 0 1px 2px var(--field-inset);
+  }
+  .field:disabled { --field-fill: var(--sunken); --field-top: var(--separator); --field-bottom: var(--separator); box-shadow: none; }
+  .field[aria-invalid="true"] {
+    --field-fill: color-mix(in srgb, var(--error) 7%, var(--surface));
+    --field-top: var(--error); --field-bottom: var(--error);
+  }
+  @media (forced-colors: active) {
+    .field { background: Field; border-color: ButtonText; box-shadow: none; }
+    .field:focus-visible, .field[aria-expanded="true"] { outline: 2px solid Highlight; outline-offset: 1px; border-color: Highlight; }
+  }
+
+  /* THE TOP BAR. A floating frosted island: translucent fill with a soft coloured sheen, a gradient hairline edge
+     (bright on top, faint below) drawn with a mask so it stays crisp over any content, and a shadow that deepens
+     once the page scrolls under it. Falls back to a solid surface when transparency is reduced. */
+  .island {
+    position: relative;
+    border-radius: var(--r-xl);
+    background: radial-gradient(560px 110px at 16% 0%, var(--island-sheen), transparent 70%), var(--island-fill);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    backdrop-filter: blur(28px) saturate(1.8);
+    box-shadow: var(--island-shadow);
+    transition: box-shadow var(--dur-slow) var(--ease-ios);
+  }
+  .island[data-scrolled] { box-shadow: var(--island-shadow-lifted); }
+  .island::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--island-edge-top), var(--island-edge-bottom));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .island { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (forced-colors: active) {
+    .island { background: Canvas; border: 1px solid ButtonText; box-shadow: none; }
+    .island::before { display: none; }
+  }
+  .animate-island { animation: island-in 640ms var(--ease-ios) backwards; }
+  /* A recessed well that groups the bar's round icon buttons. */
+  .cluster {
+    background: color-mix(in srgb, var(--sunken) 72%, transparent);
+    box-shadow: inset 0 0 0 1px var(--separator), inset 0 1px 2px var(--field-inset);
+  }
+
+  /* INSET GROUPED LIST, as in iOS Settings: one rounded group, rows inside it, hairlines that start at the text. */
+  .inset-list { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--sh-md); overflow: hidden; }
+  .inset-list > * { position: relative; }
+  .inset-list > * + *::before { content: ''; position: absolute; z-index: 1; top: 0; left: 1rem; right: 0; height: 1px; background: var(--separator); }
+
+  /* The main action carries a soft metal sheen. Colour and gradient both come from tokens. */
+  .bg-primary { background-image: var(--grad-primary); }
+  button.bg-primary:hover:not(:disabled), a.bg-primary:hover { background-color: var(--primary-hover); }
+  @media (forced-colors: active) { .bg-primary { background-image: none; } }
+
+  /* Dim to focus: the scrim under a modal task also softly blurs the page behind it. */
+  .scrim { background: var(--overlay); }
+  @supports (backdrop-filter: blur(1px)) {
+    .scrim { backdrop-filter: blur(6px); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .scrim { backdrop-filter: none; }
+  }
+}
+
+/* Chart legends: keep the swatch coloured, but never colour the words (yellow text on white is 1.6:1). */
+.recharts-legend-item-text { color: var(--ink-2) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  /* A frozen spinner looks like a hang. A slow turn in place is safe. */
+  .animate-spin { animation-duration: 2s !important; animation-iteration-count: infinite !important; }
+}
+
+/* Light and dark change places with one cross-fade of two screenshots (see ThemeProvider).
+   Nothing on the page animates, so it stays smooth on slow devices. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* SHEET DEPTH: while a modal is open the page behind it steps back, like a sheet in iOS.
+   Modals live outside #root (see Modal), so scaling #root never disturbs them. The origin follows the scroll position. */
+#root { transform-origin: 50% var(--sheet-origin, 50vh); transition: transform 480ms var(--ease-ios); }
+html[data-sheet] #root { transform: scale(0.962); }
+@media (prefers-reduced-motion: reduce) { html[data-sheet] #root { transform: none; } }
+
+/* ROUTE TRANSITIONS (see ViewTransitionLinks): the sidebar and top bar keep their own layer and stay still;
+   only the page area fades out and the new one rises in. */
+html[data-vt]:not([data-vt='enter']) main { view-transition-name: page; }
+html[data-vt]:not([data-vt='enter']) aside[aria-label="Sidebar"] { view-transition-name: sidebar; }
+html[data-vt]:not([data-vt='enter']) .island { view-transition-name: topbar; }
+html[data-vt]:not([data-vt='enter']) nav[aria-label="Primary"] { view-transition-name: tabbar; }
+::view-transition-group(page) { animation: none; }
+/* The sidebar and tab bar are shown live, without a fading old picture on top, so their pill is seen sliding. */
+::view-transition-old(sidebar), ::view-transition-old(tabbar) { display: none; }
+::view-transition-new(sidebar), ::view-transition-new(tabbar) { animation: none; }
+/* Signing in: the app opens outward from the button that was pressed, while the sign-in screen steps back. */
+html[data-vt='enter']::view-transition-old(root) { animation: vt-recede 620ms var(--ease-ios) both; mix-blend-mode: normal; }
+html[data-vt='enter']::view-transition-new(root) { animation: vt-open 620ms var(--ease-ios) both; mix-blend-mode: normal; }
+::view-transition-old(page) { animation: vt-out 180ms var(--ease-ios) both; }
+::view-transition-new(page) { animation: vt-in 420ms var(--ease-ios) both; }
+/* Into a record the page pushes in from the right; going back retraces the same path. */
+html[data-vt='push']::view-transition-old(page) { animation: vt-leave-left 280ms var(--ease-ios) both; }
+html[data-vt='push']::view-transition-new(page) { animation: vt-from-right 420ms var(--ease-ios) both; }
+html[data-vt='pop']::view-transition-old(page) { animation: vt-leave-right 280ms var(--ease-ios) both; }
+html[data-vt='pop']::view-transition-new(page) { animation: vt-from-left 420ms var(--ease-ios) both; }
+/* Shared parts: a patient's name and priority travel from the row into the record's header, and back. */
+html[data-vt-hero] [data-hero-target='name'] { view-transition-name: hero-name; }
+html[data-vt-hero] [data-hero-target='priority'] { view-transition-name: hero-priority; }
+::view-transition-group(hero-name), ::view-transition-group(hero-priority) { animation-duration: 460ms; animation-timing-function: var(--ease-ios); z-index: 2; }
+/* Text keeps its shape while it grows: scale by height, never squash to the new width. */
+::view-transition-old(hero-name), ::view-transition-new(hero-name),
+::view-transition-old(hero-priority), ::view-transition-new(hero-priority) { height: 100%; width: auto; animation-duration: 460ms; }
+
+/* DRAW ONCE (see useRevealOnce): lines draw from left to right, the donut sweeps round, bars grow from their base.
+   While waiting to be seen the same animations are held at their first frame. */
+@property --sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+@keyframes draw-line { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px -6px -6px -6px); } }
+@keyframes draw-sweep { from { --sweep: 0deg; } to { --sweep: 360deg; } }
+@keyframes draw-up { from { transform: scaleY(0); } }
+@keyframes draw-across { from { transform: scaleX(0); } }
+.draw-once.chart-draw :is(.recharts-area, .recharts-line) { animation: draw-line 1100ms var(--ease-ios) both; }
+.draw-once.chart-sweep { mask-image: conic-gradient(#000 var(--sweep), transparent 0); animation: draw-sweep 1000ms var(--ease-ios) both; }
+.draw-once.chart-rise .recharts-bar-rectangle path { transform-box: fill-box; transform-origin: bottom; animation: draw-up 800ms var(--ease-ios) both; }
+.draw-once.chart-across .recharts-bar-rectangle path { transform-box: fill-box; transform-origin: left; animation: draw-across 800ms var(--ease-ios) both; }
+.draw-once .draw-bar { transform-origin: left; animation: draw-across 900ms var(--ease-ios) both; }
+.draw-wait, .draw-wait * { animation-play-state: paused !important; }
+
+/* Windows High Contrast: use system colours, and give custom controls a real boundary */
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  [role="switch"], input[type="checkbox"], input[type="radio"] { border: 1px solid ButtonText; }
+  [role="switch"][aria-checked="true"], input:checked { background: Highlight; forced-color-adjust: none; }
+  /* Selected states are drawn with backgrounds, which forced colors removes. Mark them with an outline instead. */
+  [role="radio"][aria-checked="true"], [role="tab"][aria-selected="true"], [aria-current="page"], [aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+.cluster button:hover:not(:disabled) { background: var(--surface); color: var(--ink); box-shadow: var(--sh-sm); }
+.cluster button:active:not(:disabled) { background: var(--surface); transform: scale(0.94); }

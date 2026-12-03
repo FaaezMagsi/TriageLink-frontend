@@ -1,0 +1,274 @@
+/* TriageLink design tokens. This is the single source of raw values.
+   index.css maps them to Tailwind utilities; components never hard-code colour, size or shadow.
+
+   SEMANTIC MAP (what each token means)
+   ┌ Background ┬ --bg           primary background (app canvas)
+   │            ├ --sunken       secondary background (wells, segmented tracks, disabled fields)
+   │            └ --surface      elevated surface (cards)      --raised  floating surface (menus, modals)
+   ├ Text       ┬ --ink          primary      --ink-2  secondary      --muted  metadata / hints
+   │            └ --faint        decorative only (chevrons, idle dots). Never use for text.
+   ├ Lines      ┬ --separator    hairline between rows and sections
+   │            ├ --border       outline of cards and quiet containers
+   │            └ --control      boundary of interactive controls (>= 3:1, WCAG 1.4.11)
+   ├ Accent     ┬ --primary      the one main action          --accent  aubergine accent
+   │            └ --focus        keyboard focus indicator (>= 3:1 on every surface)
+   ├ Status     ┬ --success / --warning / --error   outcomes, data-quality flags, validation
+   │            └ --crit-solid   filled critical badges (white-on-red >= 4.5:1)
+   └ Severity     --low / --mod / --high / --crit    CLINICAL PRIORITY ONLY. Always the same meaning.
+
+   Status colours share hues with severity on purpose (green good, amber caution, red problem),
+   but they are separate tokens so a control or flag never "borrows" a clinical priority. */
+
+:root {
+  /* ── Surfaces ───────────────────────────────────────────── */
+  /* THEME: neutral system grounds (as on iOS); aubergine is only the tint for actions, selection and links. */
+  --bg: #f2f2f7;
+  --sunken: #e9e9ee;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --overlay: rgb(0 0 0 / 0.38);
+  /* A soft pearl sheen across the canvas. Sits on top of --bg. */
+  --canvas-glow: none;
+
+  /* ── Text (contrast on --surface / --bg / --sunken) ─────── */
+  --ink: #1c1c1e;      /* 17.0 / 13.4 / 11.8 */
+  --ink-2: #3a3a3c;
+  --muted: #5f5f66;    /*  6.9 /  5.6 /  4.8 */
+  --faint: #85858b;    /* 4.2:1 non-text only */
+  --topbar-bottom: 4.25rem; /* where content can stick below the floating top bar (md and up) */
+  --room-tile: #1c1c1e; /* ground for priority bars in the room map */
+
+  /* ── Lines ──────────────────────────────────────────────── */
+  --separator: #e5e5ea;
+  --border: #d1d1d6;
+  --control: #6e6e73;  /* 5.0 on --surface, 3.6 on --sunken */
+
+  /* ── Interactive ────────────────────────────────────────── */
+  /* Aubergine: the one main action, selection and links (11:1 on white). The gradient gives the button a soft sheen. */
+  --primary: #54274f;
+  --primary-hover: #431e3f;
+  --primary-ink: #ffffff;
+  --grad-primary: none;
+  --grad-primary-hover: none;
+  --accent: #6a2f64;
+  --accent-ink: #5e2b59;
+  --accent-tint: rgb(94 43 89 / 0.08);
+  --accent-tint-hover: rgb(94 43 89 / 0.13);
+  --accent-tint-active: rgb(94 43 89 / 0.19);
+  --focus: #6a2f64;
+
+  /* ── Floating top bar: frosted glass with a lit edge and a long soft shadow ── */
+  --island-fill: color-mix(in srgb, var(--surface) 68%, transparent);
+  --island-sheen: transparent;
+  --island-edge-top: rgb(255 255 255 / 0.95);
+  --island-edge-bottom: rgb(0 0 0 / 0.1);
+  --island-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  --island-shadow-lifted: 0 8px 24px -10px rgb(0 0 0 / 0.18);
+
+  /* ── Field edges: a soft gradient hairline, lighter on top and deeper below, like light catching a glass edge.
+        The solid --control border is kept for increased-contrast mode. ── */
+  --field-top: rgb(60 60 67 / 0.34);
+  --field-bottom: rgb(60 60 67 / 0.48);
+  --field-top-hover: rgb(60 60 67 / 0.5);
+  --field-bottom-hover: rgb(60 60 67 / 0.64);
+  --field-inset: transparent;
+  --field-lift: transparent;
+  --field-edge: rgb(60 60 67 / 0.5);
+
+  /* ── Severity: clinical priority only. fg = text, tint = soft fill, dot = system colour ── */
+  --crit: #c7001b;  --crit-tint: rgb(255 59 48 / 0.12);   --crit-dot: #ff3b30;
+  --crit-tint-hover: rgb(255 59 48 / 0.18);  --crit-tint-active: rgb(255 59 48 / 0.22);
+  --crit-solid: #c7001b;  --on-crit-solid: #ffffff;
+  --high: #c43c00;  --high-tint: rgb(255 149 0 / 0.14);   --high-dot: #ff9500;
+  --mod:  #8f6a00;  --mod-tint:  rgb(255 204 0 / 0.2);    --mod-dot:  #ffcc00;
+  --low:  #1f7a35;  --low-tint:  rgb(52 199 89 / 0.16);   --low-dot:  #34c759;
+
+  /* ── Status: outcomes and validation (not clinical priority) ── */
+  --success: var(--low);   --success-tint: var(--low-tint);   --success-dot: var(--low-dot);
+  --warning: var(--mod);   --warning-tint: var(--mod-tint);   --warning-dot: var(--mod-dot);
+  --error:   var(--crit);  --error-tint:   var(--crit-tint);   --error-dot:   var(--crit-dot);
+
+  /* Data-quality flags */
+  --flag-error: var(--error);  --flag-error-tint: var(--error-tint);
+  --flag-warn: var(--warning); --flag-warn-tint: var(--warning-tint);
+  --flag-miss: #48484a;        --flag-miss-tint: rgb(120 120 128 / 0.14);
+  --flag-info: var(--accent-ink); --flag-info-tint: var(--accent-tint);
+  --flag-ok: var(--success);   --flag-ok-tint: var(--success-tint);
+
+  /* ── Charts ─────────────────────────────────────────────── */
+  --chart-1: #6a2f64;
+  --chart-2: #8e8e93;   /* 3.9:1 on white */
+  --chart-grid: #e5e5ea;
+  --chart-axis: #5f5f66;
+  /* Priority colours for charts: the same hues, a little softer, so large areas of colour sit well on the palette. */
+  --chart-low: #5db97c; --chart-mod: #e4bd4f; --chart-high: #e9964a; --chart-crit: #e0605a;
+
+  /* ── Elevation: hairline + a lit top edge + soft depth. xs/sm = flat, md = card, lg = floating ── */
+  --sh-xs: 0 0 0 1px rgb(0 0 0 / 0.05);
+  --sh-sm: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.04);
+  --sh-md: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.04);
+  --sh-lg: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.14);
+  --sh-primary: none;
+
+  /* ── Glass: only the sticky bars that float over scrolling content ── */
+  --glass: color-mix(in srgb, var(--bg) 78%, transparent);
+  --glass-blur: 20px;
+
+  /* ── Shape ──────────────────────────────────────────────── */
+  --r-xs: 6px;    /* tags, kbd */
+  --r-sm: 10px;    /* small controls */
+  --r-md: 10px;   /* fields, menu items */
+  --r-lg: 18px;   /* popovers, menus */
+  --r-xl: 18px;   /* cards */
+  --r-2xl: 28px;  /* modals */
+
+  /* ── Type scale (px at 16px root). Weights: 400 body, 500 UI, 600 headings and buttons ── */
+  --fs-display: 2.25rem;    /* 36  login hero, key figures */
+  --fs-page: 1.75rem;       /* 28  page heading */
+  --fs-section: 1.375rem;   /* 22  section heading, dialog title */
+  --fs-card: 1.125rem;      /* 18  card heading */
+  --fs-headline: 1rem;      /* 16  emphasised line (600) */
+  --fs-body: 1rem;          /* 16  body */
+  --fs-supporting: 0.9375rem; /* 15  supporting text, table cells */
+  --fs-label: 0.8125rem;    /* 13  labels, hints */
+  --fs-meta: 0.75rem;       /* 12  metadata, captions */
+  --fs-value: 2.25rem;      /* 36  primary values (counts, KPIs) */
+
+  /* ── Spacing: named roles on a 4 px grid ────────────────── */
+  --space-page-x: 1rem;
+  --space-page-y: 1.5rem;
+  --space-section: 1.5rem;     /* between sections on a page */
+  --space-card: 1rem;       /* card padding */
+  --space-card-lg: 1rem;
+  --space-form: 1.25rem;       /* between fields */
+  --space-row-x: 0.75rem;      /* table cell padding. Override per table for density */
+  --space-row-y: 0.75rem;
+  --space-nav-row: 2.5rem;     /* sidebar item height: 40 on a pointer, 44 on touch */
+  --space-nav-gap: 0.125rem;
+  --space-tabbar: calc(4rem + env(safe-area-inset-bottom, 0px)); /* phone tab bar. 0 from 768 px up */
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+
+  /* ── Legacy names kept so existing screens keep working ── */
+  --line: var(--separator);
+  --line-strong: var(--border);
+}
+
+@media (min-width: 640px) {
+  :root { --space-page-x: 1.5rem; --space-card: 1.5rem; --space-card-lg: 1.5rem; }
+}
+@media (min-width: 768px) {
+  :root { --space-page-y: 2rem; --space-section: 2rem; --space-tabbar: 0px; }
+}
+@media (pointer: coarse) {
+  :root { --space-nav-row: 2.75rem; }
+}
+@media (min-width: 1024px) {
+  :root { --space-page-x: 2.5rem; --space-page-y: 2.5rem; }
+}
+@media (min-width: 1800px) {
+  :root { --space-row-x: 1.25rem; }
+}
+
+.dark {
+  /* Dark plum: a warm aubergine-black canvas with a faint orchid glow, then raised plum-greys */
+  --bg: #000000;
+  --sunken: #2c2c2e;
+  --surface: #1c1c1e;
+  --raised: #2c2c2e;
+  --overlay: rgb(0 0 0 / 0.62);
+  --canvas-glow: none;
+
+  --ink: #f2f2f7;
+  --ink-2: #d1d1d6;
+  --muted: #a1a1a8;    /* 6.9 on surface, 5.6 on raised */
+  --faint: #8e8e93;
+  --room-tile: #2c2c2e;
+
+  --separator: #2f2f31;
+  --border: #48484a;
+  --control: #98989f;  /* >= 3:1 on surface, sunken and raised */
+
+  --primary: #d7a3d1;
+  --primary-hover: #e5bce0;
+  --primary-ink: #2a0f27;
+  --grad-primary: none;
+  --grad-primary-hover: none;
+  --accent: #d7a3d1;
+  --accent-ink: #e3b6de;
+  --accent-tint: rgb(215 163 209 / 0.14);
+  --accent-tint-hover: rgb(215 163 209 / 0.2);
+  --accent-tint-active: rgb(215 163 209 / 0.26);
+  --focus: #e3b6de;
+
+  --island-fill: color-mix(in srgb, var(--surface) 62%, transparent);
+  --island-sheen: transparent;
+  --island-edge-top: rgb(255 255 255 / 0.14);
+  --island-edge-bottom: rgb(255 255 255 / 0.05);
+  --island-shadow: none;
+  --island-shadow-lifted: 0 10px 28px -12px rgb(0 0 0 / 0.8);
+
+  --field-top: rgb(235 235 245 / 0.28);
+  --field-bottom: rgb(235 235 245 / 0.24);
+  --field-top-hover: rgb(235 235 245 / 0.44);
+  --field-bottom-hover: rgb(235 235 245 / 0.4);
+  --field-inset: transparent;
+  --field-lift: transparent;
+  --field-edge: rgb(235 235 245 / 0.4);
+
+  --crit: #ff7a72;  --crit-tint: rgb(255 69 58 / 0.18);   --crit-dot: #ff453a;
+  --crit-tint-hover: rgb(255 69 58 / 0.26);  --crit-tint-active: rgb(255 69 58 / 0.34);
+  --crit-solid: #ff453a;  --on-crit-solid: #1a0000;
+  --high: #ffb340;  --high-tint: rgb(255 159 10 / 0.18);  --high-dot: #ff9f0a;
+  --mod:  #ffd60a;  --mod-tint:  rgb(255 214 10 / 0.16);  --mod-dot:  #ffd60a;
+  --low:  #5ce07e;  --low-tint:  rgb(48 209 88 / 0.16);   --low-dot:  #30d158;
+
+  --flag-miss: #aeaeb2;  --flag-miss-tint: rgb(142 142 147 / 0.2);
+
+  --chart-1: #e3b6de;
+  --chart-2: #8e8e93;
+  --chart-grid: #2f2f31;
+  --chart-axis: #a1a1a8;
+  --chart-low: #62c985; --chart-mod: #ebc95a; --chart-high: #f0a158; --chart-crit: #ee6f68;
+
+  /* Dark surfaces separate by lightness; a hairline and a warm lit top edge keep them crisp */
+  --sh-xs: 0 0 0 1px rgb(255 255 255 / 0.07);
+  --sh-sm: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --sh-md: 0 0 0 1px rgb(255 255 255 / 0.05);
+  --sh-lg: 0 0 0 1px rgb(255 255 255 / 0.1), 0 16px 40px rgb(0 0 0 / 0.6);
+  --sh-primary: none;
+}
+
+/* Increase Contrast: stronger text and boundaries, no tinted dependence */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #4a3f4b;
+    --ink-2: #2c222d;
+    --separator: #8a7f8b;
+    --border: #6f6470;
+    --control: #4a3f4b;
+    --faint: #6f6470;
+    --accent-tint: rgb(94 43 89 / 0.16);
+    --chart-axis: #3b303c;
+    --field-top: var(--control); --field-bottom: var(--control);
+    --field-top-hover: var(--ink-2); --field-bottom-hover: var(--ink-2);
+    --field-edge: var(--control);
+  }
+  .dark {
+    --muted: #d8cdd7;
+    --ink-2: #eae0e9;
+    --separator: #7a6f79;
+    --border: #978a96;
+    --control: #bcb0bb;
+    --faint: #ae9fad;
+    --accent-tint: rgb(215 163 209 / 0.22);
+    --chart-axis: #d8cdd7;
+    --field-top: var(--control); --field-bottom: var(--control);
+    --field-top-hover: var(--ink-2); --field-bottom-hover: var(--ink-2);
+    --field-edge: var(--control);
+  }
+}

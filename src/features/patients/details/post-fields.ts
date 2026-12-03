@@ -1,0 +1,1 @@
+export const POST_FIELDS = ['Diagnosis', 'Brief summary', 'Treatment advised', 'Doctor details', 'Discharge mode', 'Discharge time', 'Follow-up advice', 'CBC', 'UCE', 'Liver-related tests', 'Ultrasound', 'X-ray', 'CT', 'MRI', 'Urine / stool investigations']
