@@ -67,7 +67,7 @@ export function OverviewPage() {
             <ul className="divide-y divide-line">
               {next.map((e) => (
                 <li key={e.id}>
-                  <Link to={`/patients/${encodeURIComponent(e.id)}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 hover:bg-sunken/60">
+                  <Link to={`/patients/${encodeURIComponent(e.id)}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 hover:bg-lav-tint">
                     <span className="min-w-0"><span className="block truncate text-callout font-semibold text-ink">{e.name}</span><span className="block truncate text-footnote text-muted">{e.complaint} · arrived {formatRelative(snapshot.now, e.arrivedAt)}</span></span>
                     <span className="flex items-center gap-4"><StatusLabel status={e.status} /><SeverityBadge level={e.priority} /></span>
                   </Link>

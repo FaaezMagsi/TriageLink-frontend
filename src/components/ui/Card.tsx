@@ -5,8 +5,8 @@ type Variant = 'elevated' | 'tinted'
 type Pad = 'none' | 'sm' | 'md'
 
 const VARIANT: Record<Variant, string> = {
-  elevated: 'bg-surface shadow-md',
-  tinted: 'bg-sunken',
+  elevated: 'material-card',
+  tinted: 'bg-sunken shadow-xs',
 }
 const PAD: Record<Pad, string> = { none: '', sm: 'p-4', md: 'p-card' }
 

@@ -37,9 +37,10 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
               const width = panel.current?.offsetWidth ?? 300
               if (info.offset.x + project(info.velocity.x) < -width * 0.4) onClose()
             }}
-            className="side-panel absolute [--side-fill:color-mix(in_srgb,var(--side-solid)_92%,transparent)] bottom-2 left-2 top-2 flex w-[18.5rem] max-w-[86vw] flex-col rounded-xl px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
+            className="side-panel absolute [--side-fill:color-mix(in_srgb,var(--side-solid)_90%,transparent)] bottom-2 left-2 top-2 flex w-[18.5rem] max-w-[86vw] flex-col rounded-[1.375rem] px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4"
           >
-            <div className="absolute right-2.5 top-3.5"><IconButton label="Close navigation" icon={<X />} variant="plain" size="sm" onClick={onClose} /></div>
+            <div aria-hidden="true" className="side-ambient pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-70 [mask-image:none]" />
+            <div className="absolute right-2.5 top-[1.125rem]"><IconButton label="Close navigation" icon={<X />} variant="plain" size="sm" onClick={onClose} /></div>
             <SidebarContent collapsed={false} idPrefix="drawer" onNavigate={onClose} />
           </motion.div>
         </div>

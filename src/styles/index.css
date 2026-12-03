@@ -26,9 +26,15 @@
   --color-accent-tint: var(--accent-tint);
   --color-accent-tint-hover: var(--accent-tint-hover);
   --color-accent-tint-active: var(--accent-tint-active);
+  --color-plum: var(--plum);
+  --color-plum-tint: var(--plum-tint);
+  --color-lav-tint: var(--lav-tint);
   --color-side-hover: var(--side-hover);
   --color-side-select: var(--side-select);
   --color-side-divider: var(--side-divider);
+  --color-side-icon: var(--side-icon);
+  --color-side-label: var(--side-label);
+  --color-side-badge-ink: var(--side-badge-ink);
 
   /* Severity: clinical priority only */
   --color-crit: var(--crit);  --color-crit-tint: var(--crit-tint);  --color-crit-dot: var(--crit-dot);
@@ -76,6 +82,8 @@
   /* Type scale. Names follow Apple's; sizes come from tokens.css.
      largetitle (page heading)/value 36 · title1 secondary 28 · title2 section 22 · title3 card 18 · headline 16/600 ·
      body 16 · callout supporting 15 · footnote label 13 · caption meta 12 */
+  --text-metric: var(--fs-metric);          --text-metric--line-height: 1;         --text-metric--letter-spacing: -0.04em;      --text-metric--font-weight: 600;
+  --text-pagetitle: var(--fs-page);         --text-pagetitle--line-height: 1.08;   --text-pagetitle--letter-spacing: -0.035em;  --text-pagetitle--font-weight: 650;
   --text-largetitle: var(--fs-display);   --text-largetitle--line-height: 1.1;   --text-largetitle--letter-spacing: -0.03em;  --text-largetitle--font-weight: 600;
   --text-value: var(--fs-display);          --text-value--line-height: 1;          --text-value--letter-spacing: -0.03em;       --text-value--font-weight: 600;
   --text-title1: var(--fs-title1);          --text-title1--line-height: 1.15;      --text-title1--letter-spacing: -0.025em;     --text-title1--font-weight: 600;
@@ -106,6 +114,8 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* The canvas light. A fixed layer of its own, so it never repaints while the page scrolls. */
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--app-ambient); }
   button { font: inherit; cursor: pointer; }
   button:disabled { cursor: not-allowed; }
 
@@ -198,6 +208,9 @@
     background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px;
     background-attachment: local, local, scroll, scroll;
   }
+  /* Dark: open lists take the menu level, not the card colour. Inside a floating menu they show its glass. */
+  .dark [role="listbox"].scroll-shadow-y { --scroll-bg: var(--list-fill); }
+  .dark .material-float .scroll-shadow-y { --scroll-bg: transparent; }
   /* SIGN-IN HERO (see Hero3D.tsx): frosted-glass cards at different depths, tilted in 3D. */
   .hero-wrap { width: 22rem; height: 27.5rem; }
   .hero-scene {
@@ -208,7 +221,7 @@
     transform: rotateX(calc(9deg + var(--ty) * -5deg)) rotateY(calc(-15deg + var(--tx) * 7deg));
     transition: transform 700ms var(--ease-ios);
   }
-  .hero-glow { position: absolute; inset: -18% -12% -10%; background: radial-gradient(58% 52% at 56% 46%, rgb(140 74 134 / 0.32), transparent 72%); }
+  .hero-glow { position: absolute; inset: -18% -12% -10%; background: radial-gradient(58% 52% at 56% 46%, var(--hero-glow), transparent 72%); }
   .hero-card {
     position: absolute;
     padding: 16px 18px;
@@ -223,7 +236,7 @@
   .hero-a { left: 0; top: 0; width: 19rem; height: 10.5rem; transform: translateZ(-50px); animation: hero-float-a 9s ease-in-out infinite; }
   .hero-b { left: 2.5rem; top: 9.4rem; width: 19rem; height: 12.5rem; transform: translateZ(10px); animation: hero-float-b 11s ease-in-out infinite; }
   .hero-c { left: 0.25rem; top: 20.2rem; width: 11.5rem; height: 6.6rem; transform: translateZ(80px); animation: hero-float-c 8s ease-in-out infinite; }
-  .hero-ecg { stroke-dasharray: 420; stroke-dashoffset: 420; animation: hero-ecg 3.4s linear infinite; filter: drop-shadow(0 0 4px rgb(240 211 236 / 0.55)); }
+  .hero-ecg { stroke-dasharray: 420; stroke-dashoffset: 420; animation: hero-ecg 3.4s linear infinite; filter: drop-shadow(0 0 4px rgb(233 223 196 / 0.55)); }
   @media (prefers-reduced-motion: reduce) { .hero-ecg { animation: none; stroke-dashoffset: 0; } }
 
   @media print { .rv { opacity: 1 !important; transform: none !important; } }
@@ -250,6 +263,7 @@
   .animate-tip { animation: tip 160ms var(--ease-ios); }
   /* Cards you can open rise a little under the pointer, and press in on touch-down. */
   .lift { transition: transform var(--dur-base) var(--ease-ios), box-shadow var(--dur-base) var(--ease-ios); }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) { .lift:hover { transform: translateY(-2px); } }
     .lift:active { transform: scale(0.985); transition-duration: 100ms; }
   /* A soft light sweeps across loading placeholders. */
   .skeleton {
@@ -266,7 +280,7 @@
      Falls back to a solid fill when blur is unsupported or the person asks for less transparency. */
   .glass-bar { background: var(--bg); }
   @supports (backdrop-filter: blur(1px)) {
-    .glass-bar { background: var(--glass); backdrop-filter: blur(var(--glass-blur)) saturate(1.4); }
+    .glass-bar { background: var(--glass); backdrop-filter: blur(var(--glass-blur)) saturate(1.6); box-shadow: inset 0 1px 0 var(--island-edge-top), 0 -10px 28px -22px rgb(40 28 60 / 0.5); }
   }
   @media (prefers-reduced-transparency: reduce) {
     .glass-bar { background: var(--bg); backdrop-filter: none; }
@@ -277,12 +291,15 @@
      increased-contrast and forced-colour modes. */
   .field {
     --field-fill: var(--surface);
+    box-shadow: inset 0 1px 2px rgb(60 44 78 / 0.05);
     border: 1px solid transparent;
     background:
       linear-gradient(var(--field-fill), var(--field-fill)) padding-box,
       linear-gradient(180deg, var(--field-top), var(--field-bottom)) border-box;
     transition: box-shadow var(--dur-base) var(--ease-ios);
   }
+  /* Dark: a field sits one level above the card it is on. Disabled and invalid rules below still win. */
+  .dark .field { --field-fill: var(--sunken); }
   .field:hover:not(:disabled) { --field-top: var(--field-top-hover); --field-bottom: var(--field-bottom-hover); }
   .field:focus-visible, .field[aria-expanded="true"] {
     outline: none;
@@ -290,6 +307,7 @@
     box-shadow: 0 0 0 4px var(--accent-tint-hover);
   }
   .field:disabled { --field-fill: var(--sunken); --field-top: var(--line); --field-bottom: var(--line); box-shadow: none; }
+  .dark .field:disabled { --field-fill: var(--field-disabled); }
   .field[aria-invalid="true"] {
     --field-fill: color-mix(in srgb, var(--error) 7%, var(--surface));
     --field-top: var(--error); --field-bottom: var(--error);
@@ -304,14 +322,22 @@
      once the page scrolls under it. Falls back to a solid surface when transparency is reduced. */
   .island {
     position: relative;
+    isolation: isolate;
     border-radius: var(--r-xl);
-    background: var(--island-fill);
-    -webkit-backdrop-filter: blur(28px) saturate(1.8);
-    backdrop-filter: blur(28px) saturate(1.8);
     box-shadow: var(--island-shadow);
     transition: box-shadow var(--dur-slow) var(--ease-ios);
   }
   .island[data-scrolled] { box-shadow: var(--island-shadow-lifted); }
+  .island::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--island-fill);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    backdrop-filter: blur(28px) saturate(1.8);
+  }
   .island::before {
     content: '';
     position: absolute;
@@ -325,41 +351,75 @@
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
   @media (prefers-reduced-transparency: reduce) {
-    .island { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .island::after { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   @media (forced-colors: active) {
     .island { background: Canvas; border: 1px solid ButtonText; box-shadow: none; }
-    .island::before { display: none; }
+    .island::before, .island::after { display: none; }
   }
   .animate-island { animation: island-in 640ms var(--ease-ios) backwards; }
   /* A recessed well that groups the bar's round icon buttons. */
-  .cluster {
-    background: color-mix(in srgb, var(--sunken) 72%, transparent);
-    box-shadow: inset 0 0 0 1px var(--line);
+  .cluster { background: var(--track-fill); box-shadow: var(--track-shadow); }
+
+  /* MATERIALS. Cards are quiet translucent sheets over the canvas light. They deliberately have no backdrop blur:
+     the canvas behind them is already soft, and a blur would trap the menus that open inside a card. */
+  .material-card { background: var(--card-fill); box-shadow: var(--card-shadow); }
+  .material-card-crit { background: linear-gradient(180deg, var(--crit-tint), transparent 60%), var(--card-fill); }
+  /* Dark: the key figures are one level above ordinary cards, with a soft reflection of their own. */
+  .dark .material-key { background: var(--key-fill); }
+  .dark .material-key.material-card-crit { background: var(--key-fill-crit); }
+  .material-hover:hover { box-shadow: var(--card-shadow-hover); }
+  .material-control { background: var(--control-fill); box-shadow: var(--control-shadow); }
+  .material-control:hover:not(:disabled) { background: var(--control-fill-hover); }
+  .material-track { background: var(--track-fill); box-shadow: var(--track-shadow); }
+  .material-pill { background: var(--pill-fill); box-shadow: var(--pill-shadow); }
+  /* The flat segmented control: a plain well with a solid selection. Dark keeps its recessed track. */
+  .segment-flat { background: var(--sunken); }
+  .segment-flat-pill { background: var(--raised); box-shadow: var(--sh-sm); }
+  .dark .segment-flat { background: var(--track-fill); box-shadow: var(--track-shadow); }
+  .dark .segment-flat-pill { background: var(--pill-fill); box-shadow: var(--pill-shadow); }
+  /* Menus, dialogs and results: the thickest glass, nearly solid so text on it never competes with what is behind. */
+  .material-float { background: var(--float-fill); box-shadow: var(--float-shadow); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); }
+  .dark .material-float { --muted: var(--float-muted); }
+  @supports not (backdrop-filter: blur(1px)) { .material-float { background: var(--raised); } }
+  @media (prefers-reduced-transparency: reduce) {
+    body::before { display: none; }
+    .material-card, .dark .material-key.material-card { background: var(--card-solid); }
+    .material-float { background: var(--raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (forced-colors: active) {
+    .material-card, .material-float, .material-control, .material-track, .material-pill, .segment-flat, .segment-flat-pill { border: 1px solid ButtonText; }
   }
 
   /* THE SIDEBAR. Frosted material, solid when transparency is reduced or blur is unsupported. */
   .side-panel { background: var(--side-solid); border: 1px solid var(--side-edge); box-shadow: var(--side-shadow); }
   @supports (backdrop-filter: blur(1px)) {
-    .side-panel { background: var(--side-fill); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); }
+    .side-panel { background: var(--side-fill); -webkit-backdrop-filter: blur(28px) saturate(1.45); backdrop-filter: blur(28px) saturate(1.45); }
   }
   @media (prefers-reduced-transparency: reduce) {
     .side-panel { background: var(--side-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
-  .side-selection { background: var(--side-select); box-shadow: inset 0 0 0 1px var(--side-select-edge); }
-  .brand-mark { background: var(--brand-fill); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px -2px rgb(60 20 55 / 0.4); }
+  /* The light behind the glass. It fades out before it reaches the page content. */
+  .side-ambient { background: var(--side-ambient); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+  /* The current screen: its own layer of tinted glass with a navy edge on the leading side. */
+  .side-selection { background: var(--side-select-fill); box-shadow: inset 3.5px 0 0 var(--side-bar), inset 0 0 0 1px var(--side-select-edge), 0 8px 16px -10px rgb(20 34 72 / 0.45); }
+  .side-badge { background: var(--side-badge); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 3px 8px -4px rgb(170 20 70 / 0.45); }
+  .brand-mark { background: var(--brand-fill); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 6px -2px rgb(14 26 58 / 0.4); }
   @media (forced-colors: active) {
     .side-panel { background: Canvas; border-color: ButtonText; box-shadow: none; }
+    .side-ambient { display: none; }
     .brand-mark { border: 1px solid ButtonText; }
   }
 
   /* INSET GROUPED LIST, as in iOS Settings: one rounded group, rows inside it, hairlines that start at the text. */
-  .inset-list { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--sh-md); overflow: hidden; }
+  .inset-list { background: var(--card-fill); border-radius: var(--r-xl); box-shadow: var(--card-shadow); overflow: hidden; }
   .inset-list > * { position: relative; }
   .inset-list > * + *::before { content: ''; position: absolute; z-index: 1; top: 0; left: 1rem; right: 0; height: 1px; background: var(--line); }
 
   /* The main action darkens under the pointer. */
   button.bg-primary:hover:not(:disabled), a.bg-primary:hover { background-color: var(--primary-hover); }
+  button.bg-primary:not(:disabled), a.bg-primary { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.09), transparent 60%); box-shadow: var(--primary-shadow); }
+  button.bg-primary:active:not(:disabled) { box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3); }
 
   /* Dim to focus: the scrim under a modal task also softly blurs the page behind it. */
   .scrim { background: var(--overlay); }

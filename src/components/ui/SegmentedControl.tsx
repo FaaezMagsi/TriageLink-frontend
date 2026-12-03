@@ -9,10 +9,12 @@ interface Props<T extends string> {
   onChange: (v: T) => void
   label: string
   className?: string
+  /** A plain filled track with a solid selection, quieter than the glass one. */
+  flat?: boolean
 }
 
 /** Capsule segmented control. Arrow keys move between options. */
-export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: Props<T>) {
+export function SegmentedControl<T extends string>({ options, value, onChange, label, className, flat }: Props<T>) {
   const pill = useId()
   /** Moves from the focused option, so it also works when nothing is selected yet. */
   const move = (group: HTMLElement, dir: number) => {
@@ -26,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('flex gap-0.5 rounded-full bg-sunken p-1 sm:gap-1', className)}
+      className={cn(flat ? 'segment-flat' : 'material-track', 'flex gap-0.5 rounded-full p-1 sm:gap-1', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(e.currentTarget, 1) }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(e.currentTarget, -1) }
@@ -45,10 +47,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             onClick={() => onChange(o)}
             className={cn(
               'relative h-9 min-w-0 flex-auto whitespace-nowrap rounded-full px-1.5 sm:flex-1 sm:px-3 text-callout font-semibold transition-[color,transform] active:scale-[0.97] pointer-coarse:h-11',
-              on ? 'text-ink' : 'text-muted hover:bg-line/60 hover:text-ink',
+              on ? 'text-ink' : cn('text-muted hover:text-ink', flat ? 'hover:bg-line/60 dark:hover:bg-lav-tint' : 'hover:bg-lav-tint'),
             )}
           >
-            {on && <motion.span layoutId={pill} transition={spring} className="absolute inset-0 rounded-full border-[1.5px] border-faint bg-raised shadow-sm" aria-hidden="true" />}
+            {on && <motion.span layoutId={pill} transition={spring} className={cn(flat ? 'segment-flat-pill' : 'material-pill', 'absolute inset-0 rounded-full border-[1.5px] border-faint')} aria-hidden="true" />}
             <span className="relative">{o}</span>
           </button>
         )

@@ -33,7 +33,7 @@ export function SidebarGroup({ id, label, open, onToggle, collapsed, first, coun
           aria-controls={`${id}-rows`}
           aria-label={!shown && count > 0 ? `${label}, ${count} critical` : undefined}
           className={cn(
-            'group/head absolute inset-x-0 bottom-0.5 flex h-7 items-center gap-2 rounded-md px-3.5 text-left text-caption font-semibold text-muted transition-[color,opacity,visibility] transition-ios hover:text-ink focus-visible:-outline-offset-2 pointer-coarse:h-8',
+            'group/head absolute inset-x-0 bottom-0.5 flex h-7 items-center gap-2 rounded-md px-2.5 text-left text-footnote font-medium text-side-label transition-[color,opacity,visibility] transition-ios hover:text-ink focus-visible:-outline-offset-2 pointer-coarse:h-8',
             collapsed && 'invisible opacity-0',
           )}
         >

@@ -11,6 +11,7 @@ export function PrioritySegment({ selected, onChange }: { selected: Severity[]; 
     <SegmentedControl
       label="Priority"
       options={OPTIONS}
+      flat
       value={value}
       onChange={(v) => onChange(v === 'All' ? [] : [v as Severity])}
       className="w-full sm:w-[30rem] [&>button]:px-1 [&>button]:text-footnote sm:[&>button]:px-3 sm:[&>button]:text-callout"

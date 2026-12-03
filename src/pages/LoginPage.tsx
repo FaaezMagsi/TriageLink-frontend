@@ -76,9 +76,9 @@ export function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* Brand panel: always dark so it looks the same in both themes. */}
-      <aside className="relative hidden overflow-hidden bg-black p-14 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-[34rem] rounded-full bg-[#7a3f76] opacity-[0.22] blur-[120px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 size-[30rem] rounded-full bg-[#e3b6de] opacity-[0.08] blur-[120px]" />
+      <aside className="relative hidden overflow-hidden bg-[var(--hero-bg)] p-14 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 size-[34rem] rounded-full bg-[var(--hero-orb)] opacity-[0.22] blur-[120px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 size-[30rem] rounded-full bg-[#9a3f7a] opacity-[0.16] blur-[120px]" />
         <Hero3D className="absolute right-12 top-1/2 hidden origin-right -translate-y-1/2 scale-[0.9] min-[1700px]:block min-[2000px]:scale-100" />
         <div className="relative flex items-center gap-3">
           <span className="grid size-12 place-items-center rounded-[16px] bg-white text-black"><Activity className="size-6" aria-hidden="true" /></span>
@@ -99,9 +99,9 @@ export function LoginPage() {
         <p className="relative max-w-md text-footnote text-white/55">Final-year project demo using synthetic data. Not a medical device and not clinically validated.</p>
       </aside>
 
-      <main className="relative flex flex-col justify-center px-5 py-10 sm:px-10">
+      <main className="relative flex flex-col justify-center px-4 pb-8 pt-20 sm:px-10">
         <div className="absolute right-4 top-4 sm:right-6 sm:top-6"><ThemeSwitch /></div>
-        <div className="mx-auto w-full max-w-[26rem]">
+        <div className="material-card mx-auto w-full max-w-[30rem] rounded-2xl p-6 sm:p-9">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <span className="grid size-12 place-items-center rounded-[16px] bg-primary text-primary-ink"><Activity className="size-6" aria-hidden="true" /></span>
             <span><span className="block text-title3 text-ink">TriageLink</span><span className="block text-footnote text-muted">Emergency Decision Support</span></span>

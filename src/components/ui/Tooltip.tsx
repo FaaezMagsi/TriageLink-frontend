@@ -35,7 +35,7 @@ export function Tooltip({ label, side = 'top', disabled, className, children }: 
     >
       {children}
       {!disabled && at && createPortal(
-        <span aria-hidden="true" style={style} className="animate-tip pointer-events-none fixed z-50 whitespace-nowrap rounded-md bg-ink px-3 py-1.5 text-footnote font-semibold text-bg shadow-md">
+        <span aria-hidden="true" style={style} className="animate-tip pointer-events-none fixed z-50 whitespace-nowrap rounded-md bg-ink/90 px-3 py-1.5 text-footnote font-semibold text-bg shadow-lg backdrop-blur-md">
           {label}
         </span>,
         document.body,

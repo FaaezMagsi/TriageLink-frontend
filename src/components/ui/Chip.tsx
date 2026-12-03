@@ -9,7 +9,7 @@ export function Chip({ pressed, className, ...rest }: ComponentProps<'button'> &
       aria-pressed={pressed}
       className={cn(
         'h-11 rounded-full px-4 text-callout font-semibold transition-[background-color,color] transition-ios active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
-        pressed ? 'bg-primary text-primary-ink hover:bg-primary-hover' : 'bg-sunken text-ink-2 hover:bg-line hover:text-ink active:bg-line-strong',
+        pressed ? 'bg-primary text-primary-ink hover:bg-primary-hover' : 'material-control text-ink-2 hover:text-ink',
         className,
       )}
       {...rest}

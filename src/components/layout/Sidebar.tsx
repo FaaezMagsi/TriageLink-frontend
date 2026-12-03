@@ -17,7 +17,8 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
       aria-label="Sidebar"
       className="sticky top-0 hidden h-dvh shrink-0 py-3 pl-3 md:block"
     >
-      <div className="side-panel h-full overflow-hidden rounded-xl px-2.5 py-3">
+      <div aria-hidden="true" className="side-ambient pointer-events-none absolute inset-y-0 left-0 -right-12 -z-10" />
+      <div className="side-panel h-full overflow-hidden rounded-[1.375rem] px-2.5 pb-3 pt-4 [@media(max-height:700px)]:pt-3">
         <SidebarContent collapsed={collapsed} idPrefix="side" />
       </div>
     </motion.aside>

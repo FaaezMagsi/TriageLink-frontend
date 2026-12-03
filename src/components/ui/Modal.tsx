@@ -66,7 +66,7 @@ export function Modal({ open, onClose, title, description, children, footer, pla
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.08, bottom: 0.9 }}
             onDragEnd={onDragEnd}
-            className={cn('relative flex w-full flex-col rounded-2xl bg-raised p-6 shadow-lg sm:p-7', side ? 'h-full max-w-md' : 'max-h-[88vh] max-w-lg')}
+            className={cn('material-float relative flex w-full flex-col rounded-2xl p-6 sm:p-7', side ? 'h-full max-w-md' : 'max-h-[88vh] max-w-lg')}
           >
             {isSheet && (
               // Grab handle: only this strip starts a drag, so scrolling and typing inside the sheet are untouched.
@@ -74,7 +74,7 @@ export function Modal({ open, onClose, title, description, children, footer, pla
                 <span className="h-1 w-9 rounded-full bg-control/60" />
               </div>
             )}
-            <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-sunken text-ink-2 transition-colors hover:bg-line hover:text-ink active:bg-line-strong pointer-coarse:size-11 sm:right-5 sm:top-5">
+            <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 material-control grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:text-ink pointer-coarse:size-11 sm:right-5 sm:top-5">
               <X className="size-4" aria-hidden="true" />
             </button>
             <h2 id={titleId} className="pr-10 text-title2 text-ink">{title}</h2>

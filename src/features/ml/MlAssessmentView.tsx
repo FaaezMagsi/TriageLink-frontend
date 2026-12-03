@@ -116,7 +116,7 @@ export function MlAssessmentView({ r, showPatient }: { r: PatientRecord; showPat
         <Notice>The demo has no model that explains its output, so there are no model-derived factors. The list below only shows inputs that sit outside the usual range. It is a plain range check, not an explanation of the ML category, and it must not be read as one.</Notice>
         {ml.factors.length === 0 ? <p className="mt-4 text-callout text-muted">{ml.predicted ? 'No inputs are outside the usual range.' : 'Shown once an assessment exists.'}</p> : (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {ml.factors.map((f) => <li key={f.id} className="rounded-md border border-line px-4 py-3"><p className="text-callout font-semibold text-ink">{f.label}</p><p className="text-footnote text-muted">{f.detail}</p></li>)}
+            {ml.factors.map((f) => <li key={f.id} className="rounded-md bg-lav-tint px-4 py-3 shadow-xs"><p className="text-callout font-semibold text-ink">{f.label}</p><p className="text-footnote text-muted">{f.detail}</p></li>)}
           </ul>
         )}
       </Card>
@@ -134,7 +134,7 @@ export function MlAssessmentView({ r, showPatient }: { r: PatientRecord; showPat
 
       <Card className={cn('border border-dashed border-line-strong bg-sunken shadow-none')}>
         <CardHeader title="Never used as inputs" description="Recorded after assessment. Excluded from the assessment." />
-        <ul className="flex flex-wrap gap-2">{POST_FIELDS.map((p) => <li key={p} className="inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-footnote font-medium text-ink-2"><Lock className="size-3.5 text-muted" aria-hidden="true" />{p}</li>)}</ul>
+        <ul className="flex flex-wrap gap-2">{POST_FIELDS.map((p) => <li key={p} className="inline-flex items-center gap-2 rounded-full material-control px-3.5 py-1.5 text-footnote font-medium text-ink-2"><Lock className="size-3.5 text-muted" aria-hidden="true" />{p}</li>)}</ul>
       </Card>
 
       {modal === 'confirm' && <ConfirmPriorityModal ml={ml} onClose={() => setModal(null)} onConfirm={(p, n) => { confirm(e.id, p, n); setModal(null) }} />}

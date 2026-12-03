@@ -81,7 +81,7 @@ export function TriageQueuePage() {
       <SafetyDisclaimer className="py-2 text-footnote" />
       <div role="group" aria-label="Show patients" className="grid grid-cols-2 gap-tiles lg:grid-cols-4">
         {figures.map(([v, l, n, h]) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => set({ show: v === view ? null : v })} className={cn('flex min-h-14 flex-col justify-center rounded-xl border-2 bg-surface px-3 py-2 text-left shadow-sm transition-colors hover:bg-sunken sm:px-4', view === v ? 'border-accent-ink' : 'border-transparent')}>
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => set({ show: v === view ? null : v })} className={cn('material-card material-hover flex min-h-14 flex-col justify-center rounded-xl border-2 px-3 py-2 text-left transition-shadow sm:px-4', view === v ? 'border-accent-ink' : 'border-transparent')}>
             <span className="flex flex-wrap items-baseline gap-x-2"><span className="num text-title2 text-ink">{n}</span><span className="text-footnote font-semibold text-ink sm:text-callout">{l}</span></span>
             <span className="hidden text-footnote text-muted sm:block">{h}</span>
           </button>

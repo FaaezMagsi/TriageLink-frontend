@@ -42,7 +42,7 @@ export function Hero3D({ className }: { className?: string }) {
             </div>
             <svg viewBox="0 0 260 56" className="mt-3 h-[3.1rem] w-full" fill="none">
               <path d="M0 32 H48 l8 -7 l8 7 H90 l6 9 l10 -34 l10 46 l7 -21 H150 l8 -9 l8 9 H260" stroke="rgb(255 255 255 / 0.14)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <path className="hero-ecg" pathLength="420" d="M0 32 H48 l8 -7 l8 7 H90 l6 9 l10 -34 l10 46 l7 -21 H150 l8 -9 l8 9 H260" stroke="#f0d3ec" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path className="hero-ecg" pathLength="420" d="M0 32 H48 l8 -7 l8 7 H90 l6 9 l10 -34 l10 46 l7 -21 H150 l8 -9 l8 9 H260" stroke="#e9dfc4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
 

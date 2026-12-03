@@ -13,7 +13,7 @@ function pageWindow(page: number, pages: number): (number | '…')[] {
   return out
 }
 
-const STEP = 'grid size-11 place-items-center rounded-full border border-line bg-surface hover:bg-sunken disabled:opacity-40 disabled:hover:bg-surface'
+const STEP = 'material-control grid size-11 place-items-center rounded-full disabled:opacity-40'
 
 interface PaginationProps {
   page: number
@@ -35,7 +35,7 @@ export function Pagination({ page, pages, onPage, summary, numbered, perPage }: 
         {numbered
           ? pageWindow(page, pages).map((n, i) => n === '…'
             ? <span key={`g${i}`} className="px-1 text-muted" aria-hidden="true">…</span>
-            : <button key={n} type="button" aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)} className={cn('num grid h-11 min-w-11 place-items-center rounded-full border px-3 text-callout font-semibold', n === page ? 'border-transparent bg-primary text-primary-ink' : 'border-line bg-surface text-ink hover:bg-sunken')}>{n}</button>)
+            : <button key={n} type="button" aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)} className={cn('num grid h-11 min-w-11 place-items-center rounded-full border px-3 text-callout font-semibold', n === page ? 'border-transparent bg-primary text-primary-ink' : 'material-control border-transparent text-ink')}>{n}</button>)
           : <span className="num px-2 text-callout text-ink-2">Page {page} of {pages}</span>}
         <button type="button" aria-label="Next page" disabled={page === pages} onClick={() => onPage(page + 1)} className={STEP}><ChevronRight className="size-5" aria-hidden="true" /></button>
         {perPage && <div className="w-36 sm:ml-2"><Select aria-label="Rows per page" value={String(perPage.value)} onChange={(e) => perPage.onChange(e.target.value)} className="h-11 text-callout">{perPage.options.map((n) => <option key={n} value={n}>{n} / page</option>)}</Select></div>}

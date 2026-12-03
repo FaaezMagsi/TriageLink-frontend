@@ -11,7 +11,7 @@ export function ThresholdNotice() {
 export function PatientValidationBanner({ summary, to }: { summary: PatientSummary; to: string }) {
   if (summary.state !== 'requires') return null
   return (
-    <Notice role="status" tone="warn" icon={TriangleAlert} action={<LinkButton to={to} variant="ghost" size="sm" className="bg-surface shadow-sm hover:bg-sunken">Review values</LinkButton>}>
+    <Notice role="status" tone="warn" icon={TriangleAlert} action={<LinkButton to={to} variant="ghost" size="sm">Review values</LinkButton>}>
       <span className="font-semibold">{summaryText(summary)}.</span> Values are shown exactly as entered and are marked unverified until staff act.{summary.blocking > 0 && ' The priority suggestion is on hold.'}
     </Notice>
   )

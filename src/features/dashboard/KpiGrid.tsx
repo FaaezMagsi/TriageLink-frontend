@@ -12,7 +12,9 @@ const SHOWN: { key: Kpi['key']; Icon: LucideIcon; to: string; hint: string }[] =
   { key: 'beds', Icon: BedDouble, to: '#rooms', hint: 'See the room map' },
 ]
 
-const CARD = 'lift group relative flex flex-col rounded-xl bg-surface p-card shadow-md hover:shadow-lg'
+const CARD = 'lift material-card material-key material-hover group relative flex flex-col rounded-xl p-card'
+/** Each card's symbol has its own quiet colour. Red is kept for critical patients only. */
+const TONE: Record<string, string> = { critical: 'bg-accent-tint text-accent-ink', waiting: 'bg-plum-tint text-plum', beds: 'bg-accent-tint text-accent-ink' }
 
 /** Only the three numbers that decide what to do next. Every card has the same three parts: label, number, trend. */
 export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
@@ -25,14 +27,14 @@ export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
         const body = (
           <>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-callout font-semibold text-muted">{k.label}</p>
-              <span className={cn('grid size-10 place-items-center rounded-full', crit ? 'bg-crit-tint text-crit' : 'bg-accent-tint text-accent-ink')}>
+              <p className="text-callout font-semibold text-ink-2">{k.label}</p>
+              <span className={cn('grid size-11 place-items-center rounded-xl shadow-[inset_0_1px_0_var(--island-edge-top)]', crit ? 'bg-crit-tint text-crit' : TONE[key])}>
                 <Icon className="size-5" aria-hidden="true" />
               </span>
             </div>
-            <p className="num mt-5 text-value text-ink"><AnimatedNumber value={k.value} /></p>
-            <p className="mt-3 text-callout text-ink-2">{k.support}</p>
-            <p className="mt-auto inline-flex items-center gap-1.5 pr-6 pt-5 text-footnote text-muted"><Trend className="size-4 shrink-0" aria-hidden="true" />{k.trend?.label ?? 'No change vs 1 h ago'}</p>
+            <p className="num mt-4 text-metric text-ink"><AnimatedNumber value={k.value} /></p>
+            <p className="mt-2 text-callout text-muted">{k.support}</p>
+            <p className="mt-auto pr-6 pt-5"><span className="inline-flex items-center gap-1.5 rounded-full bg-lav-tint px-2.5 py-1 text-footnote font-medium text-ink-2"><Trend className="size-3.5 shrink-0" aria-hidden="true" />{k.trend?.label ?? 'No change vs 1 h ago'}</span></p>
             {/* The arrow is always there. The words appear beside it on hover, so they never take room from the trend text. */}
             <span className="pointer-events-none absolute bottom-card right-card inline-flex items-center gap-1 text-footnote font-semibold text-accent-ink">
               <span className="hidden opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 2xl:inline">{hint}</span>
@@ -42,7 +44,7 @@ export function KpiGrid({ kpis }: { kpis: Kpi[] }) {
         )
         return to.startsWith('#')
           ? <a key={key} href={to} className={CARD}>{body}</a>
-          : <Link key={key} to={to} className={CARD}>{body}</Link>
+          : <Link key={key} to={to} className={cn(CARD, crit && 'material-card-crit')}>{body}</Link>
       })}
     </section>
   )

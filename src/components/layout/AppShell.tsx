@@ -63,7 +63,7 @@ export function AppShell() {
       <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-5 py-3 font-semibold text-primary-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <Sidebar collapsed={!isLg || collapsed} />
       <MobileDrawer open={drawer} onClose={closeDrawer} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <Topbar collapsed={collapsed} isLg={isLg} onToggleCollapse={toggle} onOpenDrawer={() => setDrawer(true)} />
         <main id="main" ref={main} tabIndex={-1} className="min-w-0 flex-1 pb-tabbar outline-none">
           {/* A link click already cross-fades the whole page (ViewTransitionLinks), so the page's own fade is skipped then. */}

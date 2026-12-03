@@ -62,7 +62,7 @@ export function GlobalSearch({ autoFocus, onDismiss }: { autoFocus?: boolean; on
         }}
       />
       {show && (
-        <ul id={listId} role="listbox" aria-label="Patient results" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60dvh)] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-lg">
+        <ul id={listId} role="listbox" aria-label="Patient results" className="absolute inset-x-0 top-full z-50 mt-2 max-h-[min(24rem,60dvh)] overflow-y-auto material-float rounded-xl p-1.5">
           {results.length === 0 && <li className="px-3 py-3 text-callout text-muted">No patients match “{q.trim()}”. Try a name or an ID such as DEMO-0100.</li>}
           {results.map((p, i) => (
             <li

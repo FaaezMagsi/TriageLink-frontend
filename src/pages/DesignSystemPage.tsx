@@ -75,7 +75,7 @@ export function DesignSystemPage() {
     <Page>
       <PageHeader title="Design system" description="Tokens and base components for TriageLink. Everything here is used by the real screens. Switch the theme to check both." actions={<ThemeToggle className="w-44" />} />
 
-      <Section title="Colour" description="Neutral grounds with one aubergine tint for the main action. Severity colours are reserved for clinical priority so they always mean the same thing. Status colours (success, warning, error) are separate tokens for outcomes and validation.">
+      <Section title="Colour" description="Ivory grounds with one navy tint for the main action. Severity colours are reserved for clinical priority so they always mean the same thing. Status colours (success, warning, error) are separate tokens for outcomes and validation.">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
           <Swatch name="Background" cls="bg-bg" note="App canvas" />
           <Swatch name="Surface" cls="bg-surface" note="Cards" />

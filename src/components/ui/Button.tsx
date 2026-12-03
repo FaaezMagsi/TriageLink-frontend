@@ -9,9 +9,9 @@ type Size = 'sm' | 'md' | 'lg'
 /** Every variant defines the same states: rest, hover, active (pressed), focus (global outline), disabled, loading. */
 const VARIANT: Record<Variant, string> = {
   primary: 'bg-primary text-primary-ink hover:bg-primary-hover active:bg-primary-hover',
-  secondary: 'bg-accent-tint text-accent-ink hover:bg-accent-tint-hover active:bg-accent-tint-active',
-  ghost: 'bg-sunken text-ink-2 hover:bg-line hover:text-ink active:bg-line-strong',
-  danger: 'bg-crit-tint text-crit hover:bg-crit-tint-hover active:bg-crit-tint-active',
+  secondary: 'material-control text-accent-ink',
+  ghost: 'material-control text-ink-2 hover:text-ink',
+  danger: 'bg-crit-tint text-crit shadow-[inset_0_0_0_1px_var(--crit-tint-active)] hover:bg-crit-tint-hover active:bg-crit-tint-active',
 }
 /** Compact on a pointer, 44 px on touch. */
 const SIZE: Record<Size, string> = {

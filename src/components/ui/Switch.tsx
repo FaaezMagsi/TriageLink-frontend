@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn'
 import { haptic } from '@/lib/haptics'
 
-/** Aubergine when on, so green stays reserved for clinical priority and success states.
+/** Navy when on, so green stays reserved for clinical priority and success states.
  *  Track 3.5:1 against the page in both appearances; the knob swaps colour so it always contrasts with the track. */
 export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (

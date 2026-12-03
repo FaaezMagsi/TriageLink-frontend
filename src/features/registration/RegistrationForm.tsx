@@ -311,7 +311,7 @@ export function RegistrationForm() {
           </Section>
           </div>
 
-          <div className="sticky bottom-tabbar z-10 -mx-4 border-t border-line glass-bar px-4 py-4 sm:mx-0 sm:rounded-xl sm:border sm:px-6">
+          <div className="material-float sticky bottom-tabbar z-10 -mx-4 px-4 py-4 sm:mx-0 sm:rounded-xl sm:px-6">
             <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-footnote text-muted" aria-live="polite">{draft ? `Draft saved at ${formatClock(draft.savedAt)}` : isDirty ? 'Unsaved changes' : 'Nothing entered yet'}</p>
               <div className="flex gap-2 sm:gap-3">

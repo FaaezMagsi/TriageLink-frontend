@@ -9,7 +9,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Placeholder shapes while content loads. Announced once as "Loading" for screen readers. */
 export function LoadingSkeleton({ variant = 'card', lines = 3, className }: { variant?: 'card' | 'list' | 'text'; lines?: number; className?: string }) {
   return (
-    <div role="status" aria-label="Loading" className={cn(variant === 'card' && 'rounded-xl bg-surface p-card shadow-md', className)}>
+    <div role="status" aria-label="Loading" className={cn(variant === 'card' && 'material-card rounded-xl p-card', className)}>
       {variant === 'card' && <Skeleton className="mb-5 h-6 w-1/3" />}
       <div className="flex flex-col gap-3">
         {Array.from({ length: lines }, (_, i) => (
@@ -36,8 +36,8 @@ export function Spinner({ label = 'Loading', className }: { label?: string; clas
 /** An empty screen explains what to do next. */
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl bg-surface px-8 py-14 text-center shadow-md">
-      {icon && <div className="grid size-14 place-items-center rounded-full bg-accent-tint text-accent-ink">{icon}</div>}
+    <div className="flex flex-col items-center gap-3 material-card rounded-xl px-8 py-14 text-center">
+      {icon && <div className="grid size-14 place-items-center rounded-full bg-plum-tint text-plum">{icon}</div>}
       <h2 className="text-title3 text-ink">{title}</h2>
       <p className="max-w-sm text-callout text-muted">{description}</p>
       {action && <div className="mt-2">{action}</div>}
@@ -48,7 +48,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: ReactN
 /** Something went wrong. Says what happened and offers a way forward. Announced immediately. */
 export function ErrorState({ title, description, action, className }: { title: string; description: string; action?: ReactNode; className?: string }) {
   return (
-    <div role="alert" className={cn('flex flex-col items-center gap-3 rounded-xl bg-surface px-8 py-14 text-center shadow-md', className)}>
+    <div role="alert" className={cn('flex flex-col items-center gap-3 material-card rounded-xl px-8 py-14 text-center', className)}>
       <div className="grid size-14 place-items-center rounded-full bg-error-tint text-error"><CircleAlert className="size-7" aria-hidden="true" /></div>
       <h2 className="text-title3 text-ink">{title}</h2>
       <p className="max-w-sm text-callout text-muted">{description}</p>

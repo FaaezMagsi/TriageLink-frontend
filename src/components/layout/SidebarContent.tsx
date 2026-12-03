@@ -34,12 +34,12 @@ export function SidebarContent({ collapsed, idPrefix, onNavigate }: Props) {
         to={ROUTES.overview.path}
         onClick={onNavigate}
         aria-label="TriageLink, go to overview"
-        className="flex shrink-0 items-center gap-2.5 rounded-md px-[0.3125rem] py-1 focus-visible:-outline-offset-2"
+        className={cn('flex shrink-0 items-center gap-2.5 rounded-md py-0.5 transition-[padding] transition-ios focus-visible:-outline-offset-2', collapsed ? 'px-[0.1875rem]' : 'px-[0.5625rem]')}
       >
-        <span className="brand-mark grid size-9 shrink-0 place-items-center rounded-md text-primary-ink"><Activity className="size-[1.125rem]" aria-hidden="true" /></span>
+        <span className="brand-mark grid size-10 shrink-0 place-items-center rounded-[0.75rem] text-primary-ink"><Activity className="size-5" aria-hidden="true" /></span>
         <span className={cn('whitespace-nowrap leading-tight transition-opacity transition-ios', collapsed && 'opacity-0')}>
           <span className="block text-headline text-ink">TriageLink</span>
-          <span className="block text-caption text-muted">Emergency Decision Support</span>
+          <span className="block text-caption text-side-label">Emergency Decision Support</span>
         </span>
       </Link>
 

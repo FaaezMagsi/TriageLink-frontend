@@ -18,7 +18,7 @@ export function SearchInput({ value, onValueChange, hint, className, ...rest }: 
         type="search"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className="field h-11 w-full rounded-md pl-11 pr-12 text-callout font-medium text-ink [--field-fill:var(--sunken)] placeholder:text-muted focus:[--field-fill:var(--surface)] disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-search-cancel-button]:hidden"
+        className="field h-11 w-full rounded-md pl-11 pr-12 text-callout font-medium text-ink [--field-fill:var(--search-fill)] placeholder:text-muted focus:[--field-fill:var(--surface)] disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-search-cancel-button]:hidden"
         {...rest}
       />
       {value ? (
@@ -26,7 +26,7 @@ export function SearchInput({ value, onValueChange, hint, className, ...rest }: 
           <X className="size-3.5" aria-hidden="true" />
         </button>
       ) : hint ? (
-        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-xs bg-surface px-1.5 py-0.5 font-sans text-caption font-semibold text-muted shadow-xs lg:block">{hint}</kbd>
+        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 material-control rounded-xs px-2 py-0.5 font-sans text-caption font-semibold text-muted lg:block">{hint}</kbd>
       ) : null}
     </div>
   )

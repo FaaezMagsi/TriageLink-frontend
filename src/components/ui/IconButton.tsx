@@ -5,7 +5,7 @@ type Variant = 'ghost' | 'tint' | 'plain'
 type Size = 'sm' | 'md' | 'lg'
 
 const VARIANT: Record<Variant, string> = {
-  ghost: 'bg-sunken text-ink-2 hover:bg-line hover:text-ink active:bg-line-strong',
+  ghost: 'material-control text-ink-2 hover:text-ink',
   tint: 'bg-accent-tint text-accent-ink hover:bg-accent-tint-hover active:bg-accent-tint-active',
   plain: 'text-muted hover:bg-sunken hover:text-ink active:bg-line',
 }

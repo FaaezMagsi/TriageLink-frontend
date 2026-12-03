@@ -5,7 +5,7 @@ import { spring } from '@/design/motion'
 
 export interface TabItem<T extends string> { id: T; label: string; hint?: string }
 
-/** Underlined tab bar. Arrow keys, Home and End move between tabs; on a phone it scrolls sideways. */
+/** Capsule tab bar. Arrow keys, Home and End move between tabs; on a phone it scrolls sideways. */
 export function Tabs<T extends string>({ tabs, value, onChange, label, idBase }: { tabs: TabItem<T>[]; value: T; onChange: (v: T) => void; label: string; idBase: string }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   const move = (e: KeyboardEvent, i: number) => {
@@ -18,8 +18,8 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, idBase }:
     refs.current[t.id]?.focus()
   }
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="presentation">
-      <div role="tablist" aria-label={label} className="flex min-w-max gap-1 border-b border-line">
+    <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-px" role="presentation">
+      <div role="tablist" aria-label={label} className="material-track inline-flex min-w-max gap-1 rounded-full p-1">
         {tabs.map((t, i) => {
           const on = t.id === value
           return (
@@ -34,10 +34,10 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, idBase }:
               tabIndex={on ? 0 : -1}
               onClick={() => onChange(t.id)}
               onKeyDown={(e) => move(e, i)}
-              className={cn('relative h-12 whitespace-nowrap rounded-t-md px-4 text-callout font-semibold transition-[color,transform] active:scale-[0.96] focus-visible:outline-offset-[-2px]', on ? 'text-ink' : 'text-muted hover:text-ink')}
+              className={cn('relative h-10 whitespace-nowrap rounded-full px-4 text-callout font-semibold transition-[color,background-color,transform] active:scale-[0.96] focus-visible:outline-offset-[-2px] pointer-coarse:h-11', on ? 'text-ink' : 'text-muted hover:bg-lav-tint hover:text-ink')}
             >
-              {t.label}
-              {on && <motion.span layoutId={`${idBase}-underline`} transition={spring} className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent" aria-hidden="true" />}
+              {on && <motion.span layoutId={`${idBase}-pill`} transition={spring} className="material-pill absolute inset-0 rounded-full border-[1.5px] border-faint" aria-hidden="true" />}
+              <span className="relative">{t.label}</span>
             </button>
           )
         })}

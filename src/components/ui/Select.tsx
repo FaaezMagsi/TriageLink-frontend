@@ -164,7 +164,7 @@ export function Select({ className, children, value, defaultValue, disabled, id,
             exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
             style={{ transformOrigin: `${place.end ? 'right' : 'left'} ${place.up ? 'bottom' : 'top'}` }}
             className={cn(
-              'absolute z-50 max-h-72 w-max min-w-full max-w-[min(24rem,90vw)] scroll-shadow-y [--scroll-bg:var(--raised)] overflow-y-auto rounded-xl bg-raised p-1.5 shadow-lg [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]',
+              'absolute z-50 max-h-72 w-max min-w-full max-w-[min(24rem,90vw)] scroll-shadow-y [--scroll-bg:var(--raised)] overflow-y-auto rounded-xl p-1.5 shadow-[var(--float-shadow)] [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]',
               place.up ? 'bottom-full mb-2' : 'top-full mt-2',
               place.end ? 'right-0' : 'left-0',
             )}
