@@ -28,8 +28,8 @@ export function NextToBeSeen({ priority }: { priority: PriorityFilter }) {
                 <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
                 <span className="shrink-0 sm:w-28 max-sm:*:flex-row max-sm:*:flex-wrap max-sm:*:items-center max-sm:*:gap-x-2"><LivePriority e={e} hero="source" /></span>
                 <span className="min-w-0 flex-1">
-                  <span data-hero="name" className="block w-fit max-w-full truncate text-callout font-semibold text-ink">{e.name}</span>
-                  <span className="block truncate text-footnote text-muted">{e.complaint} · arrived {formatRelative(snapshot.now, e.arrivedAt)}</span>
+                  <span data-hero="name" className="block w-fit max-w-full break-words text-callout font-semibold text-ink">{e.name}</span>
+                  <span className="block break-words text-footnote text-muted">{e.complaint} · arrived {formatRelative(snapshot.now, e.arrivedAt)}</span>
                 </span>
                 </span>
                 <span className="hidden shrink-0 sm:block"><StatusLabel status={e.status} /></span>

@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
               on ? 'text-ink' : cn('text-muted hover:text-ink', flat ? 'hover:bg-line/60 dark:hover:bg-lav-tint' : 'hover:bg-lav-tint'),
             )}
           >
-            {on && <motion.span layoutId={pill} transition={spring} className={cn(flat ? 'segment-flat-pill' : 'material-pill', 'absolute inset-0 rounded-full border-[1.5px] border-faint')} aria-hidden="true" />}
+            {on && <motion.span layoutId={pill} transition={spring} className={cn(flat ? 'segment-flat-pill' : 'material-pill', 'pill-edge absolute inset-0 rounded-full')} aria-hidden="true" />}
             <span className="relative">{o}</span>
           </button>
         )

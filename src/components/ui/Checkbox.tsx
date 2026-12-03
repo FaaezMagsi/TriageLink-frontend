@@ -12,7 +12,7 @@ export function Checkbox({ label, className, id, ...rest }: Props) {
   return (
     <label htmlFor={cid} className={cn('inline-flex min-h-11 cursor-pointer items-center gap-3 text-callout font-medium text-ink-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60', className)}>
       <span className="relative grid size-6 place-items-center">
-        <input id={cid} type="checkbox" className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-[7px] bg-surface ring-1 ring-inset ring-[color:var(--field-edge)] transition-colors hover:ring-accent checked:bg-primary checked:ring-0 disabled:cursor-not-allowed aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-error" {...rest} />
+        <input id={cid} type="checkbox" className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-[7px] bg-surface ring-1 ring-inset ring-[color:var(--field-edge)] transition-colors hover:ring-accent checked:bg-[var(--on-fill)] checked:ring-0 disabled:cursor-not-allowed aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-error" {...rest} />
         <Check className="pointer-events-none relative size-4 text-primary-ink opacity-0 transition-opacity peer-checked:opacity-100" style={{ strokeWidth: 2.4 }} aria-hidden="true" />
       </span>
       {label}

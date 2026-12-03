@@ -36,7 +36,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, idBase }:
               onKeyDown={(e) => move(e, i)}
               className={cn('relative h-10 whitespace-nowrap rounded-full px-4 text-callout font-semibold transition-[color,background-color,transform] active:scale-[0.96] focus-visible:outline-offset-[-2px] pointer-coarse:h-11', on ? 'text-ink' : 'text-muted hover:bg-lav-tint hover:text-ink')}
             >
-              {on && <motion.span layoutId={`${idBase}-pill`} transition={spring} className="material-pill absolute inset-0 rounded-full border-[1.5px] border-faint" aria-hidden="true" />}
+              {on && <motion.span layoutId={`${idBase}-pill`} transition={spring} className="material-pill pill-edge absolute inset-0 rounded-full" aria-hidden="true" />}
               <span className="relative">{t.label}</span>
             </button>
           )

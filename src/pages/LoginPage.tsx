@@ -137,7 +137,7 @@ export function LoginPage() {
 
             <div className="-mt-1 flex items-center justify-between gap-3">
               <Checkbox label="Remember me" disabled={isSubmitting} {...register('remember')} />
-              <button type="button" onClick={() => setForgotOpen(true)} className="rounded-md px-2 py-2 text-callout font-semibold text-accent-ink hover:bg-sunken">Forgot password?</button>
+              <button type="button" onClick={() => setForgotOpen(true)} className="rounded-md px-2 py-2 pointer-coarse:min-h-11 text-callout font-semibold text-accent-ink hover:bg-sunken">Forgot password?</button>
             </div>
 
             <PrimaryButton type="submit" size="lg" fullWidth loading={isSubmitting} success={signedIn}>{signedIn ? 'Signed in' : isSubmitting ? 'Signing in…' : 'Sign in'}</PrimaryButton>

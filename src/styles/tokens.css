@@ -46,6 +46,8 @@
   --primary: #172a54;
   --primary-hover: #0f1e40;
   --primary-ink: #fbf8f0;
+  --on-fill: var(--primary);           /* switches, checkboxes and radios when on: >= 3:1 against cards */
+  --on-fill-hover: var(--primary-hover);
   --accent: #223a6e;
   --accent-ink: #1b3162;
   --accent-tint: rgb(27 49 98 / 0.08);
@@ -83,7 +85,8 @@
   --track-fill: rgb(112 96 132 / 0.1);
   --track-shadow: inset 0 1px 2px rgb(60 44 78 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.65);
   --pill-fill: linear-gradient(180deg, #ffffff, #faf7fb);
-  --pill-shadow: inset 0 1px 0 #fff, 0 4px 12px -5px rgb(52 36 78 / 0.34);
+  --pill-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(52 36 78 / 0.1), 0 5px 14px -5px rgb(52 36 78 / 0.42);
+  --pill-edge: rgb(80 66 92 / 0.18);   /* soft hairline round the selected segment */
   --float-fill: rgb(255 253 252 / 0.86);
   --float-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(72 54 86 / 0.12), 0 28px 60px -22px rgb(36 24 54 / 0.38);
   --primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 20px -12px rgb(18 30 76 / 0.7);
@@ -244,6 +247,8 @@
   --primary: #895c83;
   --primary-hover: #9a6b93;
   --primary-ink: #fff9fd;
+  --on-fill: #9a6b93;                  /* 3.4:1 on cards; the button plum is only 2.7:1 */
+  --on-fill-hover: #a67b9f;
   --accent: #a78bb5;
   --accent-ink: #cdb7da;
   --accent-tint: rgb(167 139 181 / 0.17);
@@ -274,7 +279,8 @@
   --track-fill: rgb(15 13 12 / 0.46);
   --track-shadow: inset 0 0 0 1px rgb(255 236 224 / 0.08);
   --pill-fill: linear-gradient(180deg, #57504c, #48423f);
-  --pill-shadow: inset 0 1px 0 rgb(255 240 230 / 0.13), 0 6px 14px -8px rgb(8 6 5 / 0.9);
+  --pill-shadow: inset 0 1px 0 rgb(255 240 230 / 0.13), 0 1px 2px rgb(8 6 5 / 0.4), 0 6px 16px -7px rgb(8 6 5 / 0.95);
+  --pill-edge: rgb(255 236 224 / 0.18);
   --float-fill: rgb(63 57 55 / 0.91);
   --float-shadow: inset 0 1px 0 rgb(255 240 230 / 0.11), 0 0 0 1px rgb(255 236 224 / 0.13), 0 34px 70px -22px rgb(6 4 3 / 0.85);
   --primary-shadow: inset 0 1px 0 rgb(255 240 252 / 0.22), 0 12px 24px -14px rgb(137 92 131 / 0.75);
@@ -345,6 +351,7 @@
 /* Increase Contrast: stronger text and boundaries, no tinted dependence */
 @media (prefers-contrast: more) {
   :root {
+    --pill-edge: var(--control);
     --muted: #3a4050;
     --ink-2: #222a3c;
     --line: #868072;

@@ -59,12 +59,12 @@ export function PatientDetailsPage() {
   return (
     <Page>
       <div>
-        <Link to={ROUTES.patients.path} className="inline-flex items-center gap-2 rounded-md py-1 text-callout font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />Patients</Link>
+        <Link to={ROUTES.patients.path} className="inline-flex items-center gap-2 rounded-md py-1 pointer-coarse:min-h-11 text-callout font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />Patients</Link>
         <header className="material-card mt-4 flex flex-wrap items-center justify-between gap-6 rounded-xl p-card">
           <div className="flex min-w-0 items-center gap-5">
             <span className="grid size-16 shrink-0 place-items-center rounded-full bg-plum-tint text-title3 text-plum" aria-hidden="true">{initials}</span>
             <div className="min-w-0">
-              <h1 data-hero-target="name" className="w-fit max-w-full truncate text-title1 text-ink md:text-largetitle">{e.name}</h1>
+              <h1 data-hero-target="name" className="w-fit max-w-full break-words text-title1 text-ink md:text-largetitle">{e.name}</h1>
               <p className="num mt-1 text-callout text-muted">{e.id} · {age == null ? 'Age not recorded' : `${age} ${age === 1 ? 'year' : 'years'}`}{ageIssue && ageIssue.status !== 'corrected' && ' (unverified)'} · {e.gender === 'Male' || e.gender === 'Female' ? e.gender : 'Gender not recorded'} · arrived {formatDay(e.arrivedAt)}, {formatClock(e.arrivedAt)}</p>
             </div>
           </div>

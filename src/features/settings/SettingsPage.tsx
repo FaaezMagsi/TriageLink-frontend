@@ -41,7 +41,7 @@ export function SettingsPage() {
 
       <Group title="Profile" note="Demo account. There is no real sign-in yet.">
         <div className="inset-list">
-          <div className="flex items-center gap-4 p-4"><Avatar name={DEMO_USER.name} size="lg" /><div className="min-w-0"><p className="text-headline text-ink">{DEMO_USER.name}</p><p className="text-callout text-muted">{DEMO_USER.role}</p><StatusBadge status="online" className="mt-2" /></div></div>
+          <div className="flex flex-wrap items-center gap-4 p-4"><Avatar name={DEMO_USER.name} size="lg" /><div className="min-w-0"><p className="text-headline text-ink">{DEMO_USER.name}</p><p className="text-callout text-muted">{DEMO_USER.role}</p><StatusBadge status="online" className="mt-2" /></div></div>
         </div>
       </Group>
 

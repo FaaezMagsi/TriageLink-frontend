@@ -88,7 +88,7 @@ export function DataQualityDashboard() {
               {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_META[c].label}</option>)}
             </Select></div>
           </label>
-          <label className="flex items-center gap-3 text-callout text-ink-2"><input type="checkbox" className="size-5 accent-[var(--primary)]" checked={onlyOpen} onChange={(e) => { setOnlyOpen(e.target.checked); setPage(1) }} />Only records that still need verification</label>
+          <label className="flex min-h-9 items-center gap-3 text-callout text-ink-2 pointer-coarse:min-h-11"><input type="checkbox" className="size-5 accent-[var(--primary)]" checked={onlyOpen} onChange={(e) => { setOnlyOpen(e.target.checked); setPage(1) }} />Only records that still need verification</label>
         </div>
         {rows.length === 0 ? (
           <EmptyState icon={<ShieldCheck className="size-6" aria-hidden="true" />} title="Nothing to review here" description="No records match. Try another category or a longer date range." />

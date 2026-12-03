@@ -147,7 +147,7 @@ export function TriageQueuePage() {
             {result.rows.map((r) => (
               <li key={r.e.id} data-flip={r.e.id} data-hero-row={r.e.id}>
                 <Link to={mlLink(r.e.id)} className="block p-4 transition-colors focus-visible:outline-offset-[-2px] active:bg-sunken">
-                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p data-hero="name" className="w-fit max-w-full truncate text-headline text-ink">{r.e.name}</p><p className="num text-footnote text-muted">{r.e.id} · {r.entered.age ?? '–'} · waiting {wait(r)}</p></div><StatusLabel status={r.e.status} className="text-footnote" /></div>
+                  <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p data-hero="name" className="w-fit max-w-full break-words text-headline text-ink">{r.e.name}</p><p className="num text-footnote text-muted">{r.e.id} · {r.entered.age ?? '–'} · waiting {wait(r)}</p></div><StatusLabel status={r.e.status} className="text-footnote" /></div>
                   <p className="mt-3 text-callout text-ink">{r.e.complaint}</p>
                   <div className="mt-2"><VitalSummary entered={r.entered} issues={r.issues} /></div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-footnote">

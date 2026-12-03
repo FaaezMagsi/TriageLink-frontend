@@ -10,7 +10,7 @@ export function Radio({ label, hint, className, id, ...rest }: RadioProps) {
   return (
     <label htmlFor={rid} className={cn('inline-flex min-h-11 cursor-pointer items-center gap-3 text-callout font-medium text-ink-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60', className)}>
       <span className="relative grid size-6 shrink-0 place-items-center">
-        <input id={rid} type="radio" className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-full bg-surface ring-1 ring-inset ring-[color:var(--field-edge)] transition-colors hover:ring-accent checked:bg-primary checked:ring-0 disabled:cursor-not-allowed" {...rest} />
+        <input id={rid} type="radio" className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none rounded-full bg-surface ring-1 ring-inset ring-[color:var(--field-edge)] transition-colors hover:ring-accent checked:bg-[var(--on-fill)] checked:ring-0 disabled:cursor-not-allowed" {...rest} />
         <span className="pointer-events-none relative size-2.5 rounded-full bg-primary-ink opacity-0 transition-opacity peer-checked:opacity-100" aria-hidden="true" />
       </span>
       <span>

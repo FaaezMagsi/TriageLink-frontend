@@ -17,7 +17,7 @@ export function MlTriagePage() {
   return (
     <Page>
       <div>
-        <Link to={ROUTES.triageQueue.path} className="inline-flex items-center gap-2 rounded-md py-1 text-callout font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />Triage queue</Link>
+        <Link to={ROUTES.triageQueue.path} className="inline-flex items-center gap-2 rounded-md py-1 pointer-coarse:min-h-11 text-callout font-semibold text-muted hover:text-ink"><ArrowLeft className="size-4" aria-hidden="true" />Triage queue</Link>
         <div className="mt-3"><PageHeader title="ML assessment" description={<><span data-hero-target="name" className="inline-block font-semibold text-ink">{e.name}</span> · {e.id}. Decision support for the clinician, not a decision.</>} badge={<SimulatedBadge label="Simulated" />} /></div>
       </div>
       <MlAssessmentView r={r} showPatient />

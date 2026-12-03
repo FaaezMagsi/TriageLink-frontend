@@ -375,7 +375,8 @@
   .material-pill { background: var(--pill-fill); box-shadow: var(--pill-shadow); }
   /* The flat segmented control: a plain well with a solid selection. Dark keeps its recessed track. */
   .segment-flat { background: var(--sunken); }
-  .segment-flat-pill { background: var(--raised); box-shadow: var(--sh-sm); }
+  .segment-flat-pill { background: var(--raised); box-shadow: var(--pill-shadow); }
+  .pill-edge { border: 1px solid var(--pill-edge); }
   .dark .segment-flat { background: var(--track-fill); box-shadow: var(--track-shadow); }
   .dark .segment-flat-pill { background: var(--pill-fill); box-shadow: var(--pill-shadow); }
   /* Menus, dialogs and results: the thickest glass, nearly solid so text on it never competes with what is behind. */

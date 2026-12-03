@@ -38,7 +38,7 @@ function ResolveModal({ alert, onClose, onResolve }: { alert: CenterAlert; onClo
   )
 }
 
-function AlertCard({ a, now, leaving, onResolving, onGone }: { a: CenterAlert; now: number; leaving: boolean; onResolving: () => void; onGone: () => void }) {
+function AlertCard({ a, now, lead, leaving, onResolving, onGone }: { a: CenterAlert; now: number; lead: boolean; leaving: boolean; onResolving: () => void; onGone: () => void }) {
   const { acknowledge, resolve } = useAlertActions()
   const [modal, setModal] = useState(false)
   const row = useRef<HTMLLIElement>(null)
@@ -73,7 +73,7 @@ function AlertCard({ a, now, leaving, onResolving, onGone }: { a: CenterAlert; n
         <div><dt className="text-muted">{a.status === 'resolved' ? 'Resolved' : 'Current status'}</dt><dd className="font-medium text-ink">{a.status === 'resolved' && a.resolvedAt ? when(a.resolvedAt) : STATUS_LABEL[a.status]}</dd></div>
       </dl>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <LinkButton to={act.to(a.patientId)} size="sm">{act.label}</LinkButton>
+        <LinkButton to={act.to(a.patientId)} size="sm" variant={lead ? 'primary' : 'secondary'}>{act.label}</LinkButton>
         {a.status === 'open' && <Button variant="secondary" size="sm" onClick={() => acknowledge(a)} leftIcon={<CheckCheck className="size-4" />}>Acknowledge</Button>}
         {a.status !== 'resolved' && !isDataAlert(a.kind) && <Button variant="secondary" size="sm" onClick={() => setModal(true)}>Resolve</Button>}
         {a.status !== 'resolved' && isDataAlert(a.kind) && <span className="text-footnote text-muted">Closes when the values are verified, corrected or reviewed.</span>}
@@ -127,7 +127,7 @@ export function AlertsPage() {
         <Card><EmptyState icon={<BellRing className="size-6" aria-hidden="true" />} title={filter === 'Resolved' ? 'No resolved alerts yet' : 'No alerts here'} description={filter === 'Resolved' ? 'Resolved alerts appear here with who closed them.' : 'Nothing needs attention for this filter. Try another one.'} /></Card>
       ) : (
         <>
-          <ul ref={listRef} className="inset-list" aria-label="Alerts">{visible.map((a, i) => <AlertCard key={a.id} a={a} now={snapshot.now} leaving={isLeaving(a.id)} onResolving={() => keep(a.id, i)} onGone={() => release(a.id)} />)}</ul>
+          <ul ref={listRef} className="inset-list" aria-label="Alerts">{visible.map((a, i) => <AlertCard key={a.id} a={a} now={snapshot.now} lead={i === 0} leaving={isLeaving(a.id)} onResolving={() => keep(a.id, i)} onGone={() => release(a.id)} />)}</ul>
           <div className="flex flex-col items-center gap-3"><p className="text-callout text-muted" aria-live="polite">Showing {Math.min(shown, list.length)} of {list.length} alerts</p>{shown < list.length && <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>Show more</Button>}</div>
         </>
       )}

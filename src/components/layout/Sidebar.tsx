@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import { easeIOS } from '@/design/motion'
 import { SidebarContent } from './SidebarContent'
 
-/** Widths in px (framer animates numbers), including the 12 px gap to the window's edge: a 252 px panel, or a 68 px
- *  icon rail. Topbar.tsx gates the breadcrumb, clock and name on these widths. */
-const SIDEBAR_W = { open: 264, collapsed: 80 }
+/** Widths in rem, so the panel grows with the person's text size. They include the 12 px gap to the window's edge:
+ *  at the default size a 252 px panel, or a 68 px icon rail. Topbar.tsx gates the breadcrumb, clock and name on these widths. */
+const SIDEBAR_W = { open: '16.5rem', collapsed: '5rem' }
 
 /** Tablet and desktop sidebar: a frosted panel floating inside its column. Full with labels, or an icon rail.
  *  Phones use the tab bar and drawer instead. */

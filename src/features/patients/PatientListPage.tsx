@@ -154,7 +154,7 @@ export function PatientListPage() {
               <li key={e.id} data-flip={e.id} data-hero-row={e.id}>
                 <Link to={ROUTES.patientDetails.path.replace(':id', e.id)} className="block p-4 transition-colors focus-visible:outline-offset-[-2px] active:bg-sunken">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-                    <div className="min-w-0"><p data-hero="name" className="w-fit max-w-full truncate text-headline text-ink">{e.name}</p><p className="num text-footnote text-muted">{e.id} · <PatientAge age={age} flagged={flagged} /> · {e.gender === 'Male' || e.gender === 'Female' ? e.gender : 'Not recorded'}</p></div>
+                    <div className="min-w-0"><p data-hero="name" className="w-fit max-w-full break-words text-headline text-ink">{e.name}</p><p className="num text-footnote text-muted">{e.id} · <PatientAge age={age} flagged={flagged} /> · {e.gender === 'Male' || e.gender === 'Female' ? e.gender : 'Not recorded'}</p></div>
                     <div className="shrink-0"><PatientPriority view={view} active={isActive(e)} hero="source" /></div>
                   </div>
                   <p className="mt-3 text-callout text-ink">{e.complaint}</p>

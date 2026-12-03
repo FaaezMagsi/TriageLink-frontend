@@ -38,7 +38,7 @@ export function RoomMap({ zones }: { zones: Zones }) {
               <div className="mb-3.5 h-1 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
                 <div className="draw-bar h-full rounded-full bg-ink-2 transition-[width] duration-700 ease-[var(--ease-ios)]" style={{ width: `${pct}%` }} />
               </div>
-              <ul className="grid w-max gap-2.5" style={{ gridTemplateColumns: `repeat(${columns(z.total)}, 2rem)` }}>
+              <ul className="grid gap-1.5 [--room:2rem] pointer-coarse:[--room:2.75rem] sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${columns(z.total)}, minmax(0, var(--room)))` }}>
                 {z.slots.map((e, i) => {
                   const view = e && resolve(e)
                   return (
@@ -49,12 +49,12 @@ export function RoomMap({ zones }: { zones: Zones }) {
                         aria-label={`${z.zone} room ${i + 1}: ${e.name}, ${priorityWords(view, e)}`}
                         title={`${e.name} · ${priorityWords(view, e)}`}
                         onClick={(ev) => navigate(ROUTES.patientDetails.path.replace(':id', e.id), ev.currentTarget)}
-                        className="grid size-8 place-items-center rounded-xl bg-[var(--room-tile)] transition-transform hover:scale-110"
+                        className="grid aspect-square w-full place-items-center rounded-xl bg-[var(--room-tile)] transition-transform hover:scale-110"
                       >
                         <SeverityMark level={listPriority(view, e)!} size="sm" unlit={UNLIT} />
                       </button>
                     ) : (
-                      <span role="img" aria-label={`${z.zone} room ${i + 1}: free`} className="block size-8 rounded-xl border-2 border-dashed border-faint" />
+                      <span role="img" aria-label={`${z.zone} room ${i + 1}: free`} className="block aspect-square w-full rounded-xl border-2 border-dashed border-faint" />
                     )}
                   </li>
                   )
