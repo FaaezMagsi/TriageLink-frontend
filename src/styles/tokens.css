@@ -68,6 +68,17 @@
   --field-bottom-hover: rgb(60 60 67 / 0.64);
   --field-edge: rgb(60 60 67 / 0.5);
 
+  /* ── Sidebar: a warm off-white frosted panel with one hairline edge and a soft shadow ── */
+  --side-solid: #fbf9fa;
+  --side-fill: color-mix(in srgb, #fdfbfc 76%, transparent);
+  --side-edge: rgb(60 30 56 / 0.09);
+  --side-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(40 20 38 / 0.05), 0 12px 32px -14px rgb(40 20 38 / 0.18);
+  --side-divider: rgb(60 30 56 / 0.09);
+  --side-hover: rgb(60 30 56 / 0.05);
+  --side-select: rgb(122 58 128 / 0.12);
+  --side-select-edge: rgb(122 58 128 / 0.1);
+  --brand-fill: linear-gradient(180deg, #6a3364, #4d2349);
+
   /* ── Severity: clinical priority only. fg = text, tint = soft fill, dot = system colour ── */
   --crit: #c7001b;  --crit-tint: rgb(255 59 48 / 0.12);   --crit-dot: #ff3b30;
   --crit-tint-hover: rgb(255 59 48 / 0.18);  --crit-tint-active: rgb(255 59 48 / 0.22);
@@ -130,7 +141,7 @@
   --space-card: 1rem;          /* card padding */
   --space-row-x: 0.75rem;      /* table cell padding. Override per table for density */
   --space-row-y: 0.75rem;
-  --space-nav-row: 2.5rem;     /* sidebar item height: 40 on a pointer, 44 on touch */
+  --space-nav-row: 2.25rem;    /* sidebar item height: 36 on a pointer, 44 on touch */
   --space-nav-gap: 0.125rem;
   --space-tabbar: calc(4rem + env(safe-area-inset-bottom, 0px)); /* phone tab bar. 0 from 768 px up */
 
@@ -202,6 +213,16 @@
   --field-bottom-hover: rgb(235 235 245 / 0.4);
   --field-edge: rgb(235 235 245 / 0.4);
 
+  --side-solid: #1d1b1d;
+  --side-fill: color-mix(in srgb, #211d21 78%, transparent);
+  --side-edge: rgb(255 240 252 / 0.09);
+  --side-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 34px -16px rgb(0 0 0 / 0.8);
+  --side-divider: rgb(255 240 252 / 0.1);
+  --side-hover: rgb(255 240 252 / 0.06);
+  --side-select: rgb(215 163 209 / 0.17);
+  --side-select-edge: rgb(215 163 209 / 0.14);
+  --brand-fill: linear-gradient(180deg, #e2b4dc, #cb93c5);
+
   --crit: #ff7a72;  --crit-tint: rgb(255 69 58 / 0.18);   --crit-dot: #ff453a;
   --crit-tint-hover: rgb(255 69 58 / 0.26);  --crit-tint-active: rgb(255 69 58 / 0.34);
   --crit-solid: #ff453a;  --on-crit-solid: #1a0000;
@@ -234,6 +255,7 @@
     --control: #4a3f4b;
     --faint: #6f6470;
     --accent-tint: rgb(94 43 89 / 0.16);
+    --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent);
     --chart-axis: #3b303c;
     --field-top: var(--control); --field-bottom: var(--control);
     --field-top-hover: var(--ink-2); --field-bottom-hover: var(--ink-2);
@@ -247,6 +269,7 @@
     --control: #bcb0bb;
     --faint: #ae9fad;
     --accent-tint: rgb(215 163 209 / 0.22);
+    --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent);
     --chart-axis: #d8cdd7;
     --field-top: var(--control); --field-bottom: var(--control);
     --field-top-hover: var(--ink-2); --field-bottom-hover: var(--ink-2);

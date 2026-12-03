@@ -26,9 +26,9 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            initial={{ x: '-100%' }}
+            initial={{ x: 'calc(-100% - 1rem)' }}
             animate={{ x: 0, transition: spring }}
-            exit={{ x: '-100%', transition: spring }}
+            exit={{ x: 'calc(-100% - 1rem)', transition: spring }}
             // Swipe left to close: tracks the finger 1:1, resists rightwards, and a flick carries it away.
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
@@ -37,9 +37,9 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
               const width = panel.current?.offsetWidth ?? 300
               if (info.offset.x + project(info.velocity.x) < -width * 0.4) onClose()
             }}
-            className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[86vw] flex-col bg-surface px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-lg"
+            className="side-panel absolute [--side-fill:color-mix(in_srgb,var(--side-solid)_92%,transparent)] bottom-2 left-2 top-2 flex w-[18.5rem] max-w-[86vw] flex-col rounded-xl px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
           >
-            <div className="absolute right-3 top-3"><IconButton label="Close navigation" icon={<X />} variant="plain" size="sm" onClick={onClose} /></div>
+            <div className="absolute right-2.5 top-3.5"><IconButton label="Close navigation" icon={<X />} variant="plain" size="sm" onClick={onClose} /></div>
             <SidebarContent collapsed={false} idPrefix="drawer" onNavigate={onClose} />
           </motion.div>
         </div>

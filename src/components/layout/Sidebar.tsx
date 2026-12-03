@@ -2,21 +2,24 @@ import { motion } from 'framer-motion'
 import { easeIOS } from '@/design/motion'
 import { SidebarContent } from './SidebarContent'
 
-/** Widths in px (framer animates numbers). 17 rem full, 5 rem icon rail.
- *  Topbar.tsx gates the breadcrumb, clock and name on these widths. */
-const SIDEBAR_W = { open: 272, collapsed: 80 }
+/** Widths in px (framer animates numbers), including the 12 px gap to the window's edge: a 252 px panel, or a 68 px
+ *  icon rail. Topbar.tsx gates the breadcrumb, clock and name on these widths. */
+const SIDEBAR_W = { open: 264, collapsed: 80 }
 
-/** Tablet and desktop sidebar. Full with labels, or an icon rail. Phones use the tab bar and drawer instead. */
+/** Tablet and desktop sidebar: a frosted panel floating inside its column. Full with labels, or an icon rail.
+ *  Phones use the tab bar and drawer instead. */
 export function Sidebar({ collapsed }: { collapsed: boolean }) {
   return (
     <motion.aside
       initial={false}
       animate={{ width: collapsed ? SIDEBAR_W.collapsed : SIDEBAR_W.open }}
-      transition={{ duration: 0.28, ease: easeIOS }}
+      transition={{ duration: 0.32, ease: easeIOS }}
       aria-label="Sidebar"
-      className="sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface px-3 py-4 md:block"
+      className="sticky top-0 hidden h-dvh shrink-0 py-3 pl-3 md:block"
     >
-      <SidebarContent collapsed={collapsed} idPrefix="side" />
+      <div className="side-panel h-full overflow-hidden rounded-xl px-2.5 py-3">
+        <SidebarContent collapsed={collapsed} idPrefix="side" />
+      </div>
     </motion.aside>
   )
 }

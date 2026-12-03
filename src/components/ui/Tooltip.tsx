@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@/lib/cn'
 
 type Side = 'right' | 'top' | 'bottom'
@@ -14,7 +15,7 @@ const SHIFT: Record<Side, string> = { right: 'translateY(-50%)', top: 'translate
 /** A short text label for a control that has no visible text.
  *  The trigger must already have its own accessible name (aria-label): the bubble repeats it for sighted users.
  *  Shows on hover and keyboard focus; Esc hides it without moving focus.
- *  The bubble is position: fixed, so scrolling or overflow-hidden parents (like the sidebar) never clip it. */
+ *  The bubble is drawn on the page body, so scrolling, clipped or frosted parents (like the sidebar) never clip or shift it. */
 export function Tooltip({ label, side = 'top', disabled, className, children }: { label: string; side?: Side; disabled?: boolean; className?: string; children: ReactNode }) {
   const root = useRef<HTMLSpanElement>(null)
   const [at, setAt] = useState<{ x: number; y: number } | null>(null)
@@ -33,10 +34,11 @@ export function Tooltip({ label, side = 'top', disabled, className, children }: 
       onKeyDown={(e) => { if (e.key === 'Escape') hide() }}
     >
       {children}
-      {!disabled && at && (
+      {!disabled && at && createPortal(
         <span aria-hidden="true" style={style} className="animate-tip pointer-events-none fixed z-50 whitespace-nowrap rounded-md bg-ink px-3 py-1.5 text-footnote font-semibold text-bg shadow-md">
           {label}
-        </span>
+        </span>,
+        document.body,
       )}
     </span>
   )

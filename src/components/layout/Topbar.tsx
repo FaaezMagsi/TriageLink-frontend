@@ -45,7 +45,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
     return () => window.removeEventListener('scroll', on)
   }, [pathname])
   const smallTitle = title ? <span aria-hidden="true" className="animate-panel block min-w-0 truncate text-headline text-ink">{title}</span> : null
-  // The bar's room depends on the sidebar: 80 px rail or 272 px full. Show the extras only when they fit on one line.
+  // The bar's room depends on the sidebar: 80 px rail or 264 px full. Show the extras only when they fit on one line.
   const crumbsRail = useMediaQuery('(min-width: 1200px)')
   const crumbsFull = useMediaQuery('(min-width: 1400px)')
   const extrasRail = useMediaQuery('(min-width: 1360px)')
