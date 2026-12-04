@@ -148,6 +148,9 @@
   svg.lucide[data-weight="semibold"] { stroke-width: 1.9px; }
   /* Selected: Apple fills the symbol. A soft fill keeps the inner detail of each glyph readable. */
   svg.lucide[data-filled] { fill: currentColor; fill-opacity: 0.2; }
+  /* Phone tab bar: fully solid when selected. */
+  svg.lucide.glyph-solid[data-filled] { fill-opacity: 1; stroke-width: 2px; }
+  svg.lucide.glyph-heavy[data-filled] { fill: none; stroke-width: 2.6px; }
 }
 
 /* MOTION. Everything here is short, springy at the end and never blocks input.
@@ -316,6 +319,25 @@
     .field { background: Field; border-color: ButtonText; box-shadow: none; }
     .field:focus-visible, .field[aria-expanded="true"] { outline: 2px solid Highlight; outline-offset: 1px; border-color: Highlight; }
   }
+
+  /* SCROLL EDGE, as under iOS and macOS toolbars: content melts into the canvas as it passes beneath the top bar,
+     with no hard line. It ends just below the bar, so sticky table headings stay crisp. */
+  .scroll-edge {
+    position: absolute;
+    inset: 0 0 -0.5rem;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(180deg, var(--bg) 12%, color-mix(in srgb, var(--bg) 68%, transparent) 60%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+    mask-image: linear-gradient(180deg, #000 62%, transparent);
+    transition: opacity var(--dur-slow) var(--ease-ios);
+  }
+  .scroll-edge[data-on] { opacity: 1; }
+  @media (prefers-reduced-transparency: reduce) { .scroll-edge { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  @media (forced-colors: active) { .scroll-edge { display: none; } }
 
   /* THE TOP BAR. A floating frosted island: translucent fill, a gradient hairline edge
      (bright on top, faint below) drawn with a mask so it stays crisp over any content, and a shadow that deepens

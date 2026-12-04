@@ -29,7 +29,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
   const now = snapshot.now
   const aheadMin = Math.round(ahead / 60_000)
   const [searchOpen, setSearchOpen] = useState(false)
-  // Scroll edge: no divider at rest, a hairline once content moves under the bar.
+  // Scroll edge: nothing at rest. Once content moves under the bar, it softly blurs and fades away there.
   const [scrolled, setScrolled] = useState(false)
   // Large title: once the page's big heading slides under the bar, the bar shows it in small type.
   const [title, setTitle] = useState('')
@@ -56,6 +56,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
 
   return (
     <header className="pointer-events-none sticky top-0 z-30 px-page-x pt-2.5 md:pt-3">
+      <div aria-hidden="true" data-on={scrolled || undefined} className="scroll-edge" />
       <div data-scrolled={scrolled || undefined} className="island animate-island pointer-events-auto mx-auto max-w-[90rem]">
       <div className="relative flex h-14 items-center gap-2 px-2.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] md:gap-4 md:px-3">
         {/* Phone: brand */}

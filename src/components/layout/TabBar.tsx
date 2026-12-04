@@ -20,6 +20,9 @@ const TABS: { path: string; label: string; Icon: LucideIcon }[] = [
 /** Shared between the tabs, so it travels from the old one to the new one. */
 const Pill = () => <motion.span layoutId="tabbar-pill" transition={spring} className="absolute inset-0 rounded-full bg-accent-tint-hover" aria-hidden="true" />
 
+/** A selected tab's symbol turns solid, as in an iOS tab bar. The queue symbol is only lines, so it gets heavier instead. */
+const solid = (Glyph: LucideIcon) => (Glyph === ROUTES.triageQueue.Icon ? 'glyph-heavy' : 'glyph-solid')
+
 const ITEM = 'flex h-16 w-full flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors'
 
 /** Phone navigation. Always visible, so people never lose track of where they are. Hidden from 768 px up. */
@@ -40,7 +43,7 @@ export function TabBar({ onMore }: { onMore: () => void }) {
               <Link to={path} aria-current={active ? 'page' : undefined} aria-label={badge ? `${label}, ${alerts} critical` : undefined} className={cn(ITEM, active ? 'text-ink' : 'text-muted active:text-ink')}>
                 <span className="relative grid h-8 w-14 place-items-center rounded-full">
                   {active && <Pill />}
-                  <Glyph as={Icon} filled={active} className="relative size-[22px]" />
+                  <Glyph as={Icon} filled={active} className={cn('relative size-[22px]', solid(Icon))} />
                   {badge && <span key={alerts} aria-hidden="true" className="animate-pop num absolute -right-0.5 top-0 grid min-w-[1.125rem] place-items-center rounded-full bg-crit-solid px-1 text-caption font-semibold leading-[1.125rem] text-on-crit-solid ring-2 ring-[var(--bg)]">{alerts}</span>}
                 </span>
                 {label}
@@ -50,7 +53,7 @@ export function TabBar({ onMore }: { onMore: () => void }) {
         })}
         <li>
           <button type="button" onClick={onMore} aria-haspopup="dialog" className={cn(ITEM, !inTabs ? 'text-ink' : 'text-muted active:text-ink')}>
-            <span className="relative grid h-8 w-14 place-items-center rounded-full">{!inTabs && <Pill />}<Glyph as={Ellipsis} filled={!inTabs} className="relative size-[22px]" /></span>
+            <span className="relative grid h-8 w-14 place-items-center rounded-full">{!inTabs && <Pill />}<Glyph as={Ellipsis} filled={!inTabs} className="glyph-solid relative size-[22px]" /></span>
             More
           </button>
         </li>
