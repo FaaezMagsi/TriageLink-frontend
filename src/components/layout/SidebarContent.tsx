@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn'
 import { NAV_GROUPS, isNavActive, ROUTES } from '@/app/routes'
 import { criticalCount, useDemoData } from '@/data/mock'
 import { usePriorityOf } from '@/features/patients/usePriorityOf'
+import { signOut } from '@/lib/session'
 import { SidebarGroup } from './sidebar/SidebarGroup'
 import { SidebarItem } from './sidebar/SidebarItem'
 import { SidebarProfile } from './sidebar/SidebarProfile'
@@ -26,7 +27,7 @@ export function SidebarContent({ collapsed, idPrefix, onNavigate }: Props) {
   const navigate = useNavigate()
   const groups = useFoldedGroups(pathname)
   const countFor = (path: string) => (path === ROUTES.alerts.path ? alertCount : 0)
-  const signOut = () => { onNavigate?.(); navigate(ROUTES.login.path) }
+  const leave = () => { onNavigate?.(); signOut(); navigate(ROUTES.login.path) }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -72,7 +73,7 @@ export function SidebarContent({ collapsed, idPrefix, onNavigate }: Props) {
         ))}
       </motion.nav>
 
-      <SidebarProfile collapsed={collapsed} onSignOut={signOut} />
+      <SidebarProfile collapsed={collapsed} onSignOut={leave} />
     </div>
   )
 }

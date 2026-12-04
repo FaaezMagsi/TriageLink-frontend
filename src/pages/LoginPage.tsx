@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { transitionTo } from '@/app/view-transition'
 import { haptic } from '@/lib/haptics'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -10,6 +10,7 @@ import { Button, Checkbox, Field, IconButton, Input, Modal, PrimaryButton, Notic
 import { Hero3D } from '@/components/ui/Hero3D'
 import { ThemeSwitch } from '@/components/layout/ThemeSwitch'
 import { ROUTES } from '@/app/routes'
+import { signIn } from '@/lib/session'
 
 /** Demo-only credentials. They are in the source on purpose: there is no server and nothing here is secret. */
 const DEMO_EMAIL = 'demo@triagelink.test'
@@ -35,6 +36,7 @@ const POINTS = [
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [showPassword, setShowPassword] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [forgotOpen, setForgotOpen] = useState(false)
@@ -60,10 +62,13 @@ export function LoginPage() {
       if (v.remember) localStorage.setItem(REMEMBER_KEY, v.email) // only the email, never the password
       else localStorage.removeItem(REMEMBER_KEY)
     } catch { /* storage blocked: sign-in still works */ }
+    signIn()
     haptic('success')
     setSignedIn(true)
     await new Promise((r) => setTimeout(r, 420)) // long enough to see the tick
-    transitionTo(navigate, ROUTES.overview.path, null, button)
+    const from = (location.state as { from?: string } | null)?.from
+    const to = from && from !== ROUTES.login.path ? from : ROUTES.overview.path
+    transitionTo((path) => navigate(path, { replace: true }), to, null, button)
   })
 
   const fillDemo = () => {

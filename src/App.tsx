@@ -8,6 +8,7 @@ import { AlertsProvider } from '@/features/alerts/AlertsProvider'
 import { MlProvider } from '@/features/ml/MlProvider'
 import { VerificationProvider } from '@/features/verification/VerificationProvider'
 import { AppShell } from '@/components/layout/AppShell'
+import { RequireAuth } from '@/components/layout/RequireAuth'
 import { LoadingSkeleton } from '@/components/ui'
 import { Page } from '@/components/layout/PageContainer'
 import { ROUTES } from '@/app/routes'
@@ -58,6 +59,7 @@ export default function App() {
           <Suspense fallback={<Page><LoadingSkeleton lines={4} /></Page>}>
           <Routes>
             <Route path={ROUTES.login.path} element={<LoginPage />} />
+            <Route element={<RequireAuth />}>
             <Route element={<AppShell />}>
               <Route index element={<OverviewPage />} />
               {/* Overview and the Emergency Dashboard are one screen now; old links keep working. */}
@@ -75,6 +77,7 @@ export default function App() {
               <Route path="settings" element={<SettingsPage />} />
               <Route path="design-system" element={<DesignSystemPage />} />
               <Route path="*" element={<NotFoundPage />} />
+            </Route>
             </Route>
           </Routes>
           </Suspense>

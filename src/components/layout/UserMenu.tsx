@@ -4,6 +4,7 @@ import { DEMO_USER } from '@/data/demo'
 import { Avatar, Dropdown, DropdownItem, DropdownSeparator, StatusBadge } from '@/components/ui'
 import { ROUTES } from '@/app/routes'
 import { cn } from '@/lib/cn'
+import { signOut } from '@/lib/session'
 
 /** Account menu: who is signed in, Settings, Sign out. The name shows beside the avatar only when the bar has room. */
 export function UserMenu({ showName }: { showName?: boolean }) {
@@ -28,7 +29,7 @@ export function UserMenu({ showName }: { showName?: boolean }) {
       <DropdownSeparator />
       <DropdownItem to={ROUTES.settings.path} icon={<Settings />}>Settings</DropdownItem>
       <DropdownSeparator />
-      <DropdownItem danger icon={<LogOut />} onSelect={() => navigate(ROUTES.login.path)}>Sign out</DropdownItem>
+      <DropdownItem danger icon={<LogOut />} onSelect={() => { signOut(); navigate(ROUTES.login.path) }}>Sign out</DropdownItem>
     </Dropdown>
   )
 }
