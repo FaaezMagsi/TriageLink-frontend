@@ -38,7 +38,7 @@ export function DashboardToolbar({ range, onRange, priority, onPriority, refresh
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <PrioritySegment selected={priority === 'all' ? [] : [priority]} onChange={(next) => onPriority(next[0] ?? 'all')} />
-        <p className="text-footnote text-muted">Priority filters next to be seen, needs attention, arrivals and recent patients.</p>
+        <p className="hidden text-footnote text-muted sm:block">Priority filters next to be seen, needs attention, arrivals and recent patients.</p>
       </div>
     </section>
   )

@@ -90,7 +90,7 @@ export function LoginPage() {
           <span className="text-title2">TriageLink</span>
         </div>
         <div className="relative max-w-[27rem]">
-          <p className="text-[2.75rem] font-bold leading-[1.08] tracking-[-0.03em]">Clear sight of the whole emergency department.</p>
+          <h1 className="text-[2.75rem] font-bold leading-[1.08] tracking-[-0.03em]">Clear sight of the whole emergency department.</h1>
           <p className="mt-5 text-body text-white/70">Decision support that helps your team see who needs attention first, and why.</p>
           <ul className="mt-10 flex flex-col gap-5">
             {POINTS.map(({ Icon, title, text }) => (
@@ -112,7 +112,7 @@ export function LoginPage() {
             <span><span className="block text-title3 text-ink">TriageLink</span><span className="block text-footnote text-muted">Emergency Decision Support</span></span>
           </div>
 
-          <h1 className="text-title1 text-ink">Welcome back</h1>
+          <h2 className="text-title1 text-ink">Welcome back</h2>
           <p className="mt-2 text-body text-muted">Sign in to open the emergency overview.</p>
 
           {formError && (

@@ -244,17 +244,17 @@
   --line-strong: #4b4542;
   --control: #968e89;  /* >= 3:1 on cards, inputs and menus */
 
-  --primary: #895c83;
-  --primary-hover: #9a6b93;
-  --primary-ink: #fff9fd;
-  --on-fill: #9a6b93;                  /* 3.4:1 on cards; the button plum is only 2.7:1 */
-  --on-fill-hover: #a67b9f;
-  --accent: #a78bb5;
-  --accent-ink: #cdb7da;
-  --accent-tint: rgb(167 139 181 / 0.17);
-  --accent-tint-hover: rgb(167 139 181 / 0.24);
-  --accent-tint-active: rgb(167 139 181 / 0.32);
-  --focus: #d6c0e4;
+  --primary: #4a69b5;
+  --primary-hover: #5a78c2;
+  --primary-ink: #fbfcff;
+  --on-fill: #6b8bd6;                  /* 4.1:1 on cards */
+  --on-fill-hover: #7b99de;
+  --accent: #a9bdf0;
+  --accent-ink: #c6d3f7;
+  --accent-tint: rgb(169 189 240 / 0.17);
+  --accent-tint-hover: rgb(169 189 240 / 0.24);
+  --accent-tint-active: rgb(169 189 240 / 0.32);
+  --focus: #c2d0f8;
 
   --island-fill: linear-gradient(180deg, rgb(61 56 53 / 0.8), rgb(47 43 41 / 0.7));
   --island-edge-top: rgb(255 238 226 / 0.17);
@@ -268,11 +268,11 @@
   --app-ambient:
     radial-gradient(62rem 42rem at 18% -12%, rgb(150 118 100 / 0.15), transparent 70%),
     radial-gradient(52rem 38rem at 104% 4%, rgb(170 142 106 / 0.1), transparent 70%),
-    radial-gradient(58rem 42rem at 82% 110%, rgb(137 92 131 / 0.09), transparent 70%),
+    radial-gradient(58rem 42rem at 82% 110%, rgb(74 105 181 / 0.1), transparent 70%),
     radial-gradient(40rem 30rem at 24% 100%, rgb(140 104 82 / 0.08), transparent 70%);
   --card-fill: linear-gradient(160deg, rgb(48 44 42 / 0.92), rgb(43 40 38 / 0.87) 55%, rgb(46 41 40 / 0.89));
   --card-shadow: inset 0 1px 0 rgb(255 240 230 / 0.065), 0 0 0 1px rgb(75 69 66 / 0.85), 0 20px 40px -26px rgb(8 6 5 / 0.75);
-  --card-shadow-hover: inset 0 1px 0 rgb(255 240 230 / 0.11), 0 0 0 1px rgb(167 139 181 / 0.46), 0 28px 48px -26px rgb(8 6 5 / 0.9);
+  --card-shadow-hover: inset 0 1px 0 rgb(255 240 230 / 0.11), 0 0 0 1px rgb(169 189 240 / 0.46), 0 28px 48px -26px rgb(8 6 5 / 0.9);
   --control-fill: linear-gradient(180deg, rgb(74 68 65 / 0.85), rgb(61 56 53 / 0.78));
   --control-fill-hover: linear-gradient(180deg, rgb(90 83 79 / 0.92), rgb(73 67 64 / 0.88));
   --control-shadow: inset 0 1px 0 rgb(255 240 230 / 0.08), 0 0 0 1px rgb(255 236 224 / 0.1), 0 6px 14px -10px rgb(8 6 5 / 0.8);
@@ -283,7 +283,7 @@
   --pill-edge: rgb(255 236 224 / 0.18);
   --float-fill: rgb(63 57 55 / 0.91);
   --float-shadow: inset 0 1px 0 rgb(255 240 230 / 0.11), 0 0 0 1px rgb(255 236 224 / 0.13), 0 34px 70px -22px rgb(6 4 3 / 0.85);
-  --primary-shadow: inset 0 1px 0 rgb(255 240 252 / 0.22), 0 12px 24px -14px rgb(137 92 131 / 0.75);
+  --primary-shadow: inset 0 1px 0 rgb(240 246 255 / 0.22), 0 12px 24px -14px rgb(74 105 181 / 0.75);
   --search-fill: #353130;
 
   --field-top: rgb(210 196 186 / 0.38);
@@ -323,7 +323,7 @@
 
   --flag-miss: #bcb5b0;  --flag-miss-tint: rgb(170 158 150 / 0.2);
 
-  --chart-1: #a78bb5;
+  --chart-1: #a9bdf0;
   --chart-2: #857d78;
   --chart-grid: #3b3634;
   --chart-axis: #b3aba6;
@@ -376,7 +376,7 @@
     --line-strong: #a0968f;
     --control: #c2b9b3;
     --faint: #b1a9a3;
-    --accent-tint: rgb(167 139 181 / 0.26);
+    --accent-tint: rgb(169 189 240 / 0.26);
     --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent); --side-label: var(--muted); --side-icon: var(--ink-2);
     --chart-axis: #ddd7d3;
     --field-top: var(--control); --field-bottom: var(--control);
