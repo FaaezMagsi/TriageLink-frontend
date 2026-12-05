@@ -90,7 +90,7 @@ export function TriageQueuePage() {
 
       <section aria-label="Search and filters" className="flex flex-col gap-3 wide:flex-row wide:flex-wrap wide:items-center">
         <div className="flex min-w-0 flex-wrap items-center gap-3 wide:flex-1">
-          <SearchInput value={q} onValueChange={(v) => set({ q: v })} placeholder={roomy ? 'Search by name, ID, complaint or staff' : 'Search'} aria-label="Search the triage queue" className="min-w-0 flex-1 lg:max-w-md" />
+          <SearchInput value={q} onValueChange={(v) => set({ q: v })} placeholder={roomy ? 'Search by name, ID, complaint or staff' : 'Search'} aria-label="Search the triage queue" className="min-w-[10rem] flex-1 lg:max-w-md" />
           <FilterButton
             count={applied.length}
             applied={applied}
@@ -105,7 +105,7 @@ export function TriageQueuePage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <PrioritySegment selected={priorities} onChange={(next) => set({ priority: next.join(',') })} />
-          {filtered && <Button variant="ghost" size="sm" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear filters</Button>}
+          {filtered && result.total > 0 && <Button variant="ghost" size="sm" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear filters</Button>}
         </div>
       </section>
       </div>

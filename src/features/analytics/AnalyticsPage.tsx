@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { MeasuredChart, type ChartReveal } from '@/components/ui/MeasuredChart'
+import { ChartTip, PriorityLegend } from '@/components/ui/ChartParts'
 import { CapacityList } from './CapacityList'
 import { BarChart3, Download, FileText, Printer } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
@@ -9,13 +10,43 @@ import { useDemoData } from '@/data/mock'
 import { analytics, fromInput, GRAINS, startOfDay, toCsv, toInput, type Grain } from '@/data/mock/analytics'
 import { useVerification } from '@/features/verification/useVerification'
 import { chart } from '@/design/chart'
+import { SEVERITIES, type Severity } from '@/types/triage'
 
 const DAY = 86_400_000
 const PRESETS = ['Today', '7 days', '30 days', 'Custom'] as const
 type Preset = (typeof PRESETS)[number]
-const tip = { contentStyle: chart.tooltip, cursor: { fill: 'var(--sunken)' } }
+const tip = { cursor: { fill: 'var(--sunken)' } }
+const sevColor = (n: string) => chart.severity[n as Severity]
 
-const ch = (id: string, kind: ChartReveal['kind'], children: React.ReactElement) => <div className="h-chart w-full min-w-0"><MeasuredChart reveal={{ id: `analytics-${id}`, kind }}>{children}</MeasuredChart></div>
+/** One chart, plus its figures as a hidden table so screen readers get the numbers, not only a drawing. */
+function Figure({ id, kind, label, head, rows, children }: { id: string; kind: ChartReveal['kind']; label: string; head: string[]; rows: (string | number | null)[][]; children: React.ReactElement }) {
+  return (
+    <>
+      <div role="group" aria-label={label} className="h-chart w-full min-w-0"><MeasuredChart reveal={{ id: `analytics-${id}`, kind }}>{children}</MeasuredChart></div>
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r[0]}</th>{r.slice(1).map((c, j) => <td key={j}>{c ?? 'no data'}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+interface SegmentProps { x: number; y: number; width: number; height: number; fill: string; payload: Record<string, number>; level: Severity }
+
+/** One piece of a stacked bar. A piece with something under it is lifted 2 px so the pieces never touch, and only
+ *  the top piece gets rounded corners (the data end). The lowest piece stays on the axis. */
+function Segment({ x, y, width, height, fill, payload, level }: SegmentProps) {
+  if (!(height > 0)) return null
+  const i = SEVERITIES.indexOf(level)
+  const hasBelow = SEVERITIES.slice(0, i).some((s) => (payload?.[s] ?? 0) > 0)
+  const hasAbove = SEVERITIES.slice(i + 1).some((s) => (payload?.[s] ?? 0) > 0)
+  const h = Math.max(height - (hasBelow ? 2 : 0), 1)
+  const r = hasAbove ? 0 : Math.min(4, width / 2, h)
+  return <path d={`M${x},${y + r}a${r},${r} 0 0 1 ${r},${-r}h${width - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - r}h${-width}z`} fill={fill} />
+}
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -81,24 +112,65 @@ export function AnalyticsPage() {
 
           <div className="grid grid-cols-1 gap-section lg:grid-cols-2">
             <Card className="min-w-0 lg:col-span-2">
-              <CardHeader title={`${grain} registrations by priority`} description={monthlyThin ? 'Only one calendar month is in this range, so there is a single bar.' : 'Hover or focus a bar to see the counts.'} action={<SimulatedBadge />} />
-              {ch('trend', 'rise', <BarChart data={a.trend} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} interval="preserveStartEnd" /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Legend />{(['Low', 'Moderate', 'High', 'Critical'] as const).map((s) => <Bar key={s} dataKey={s} stackId="p" fill={chart.severity[s]} isAnimationActive={false} />)}</BarChart>)}
+              <CardHeader title={`${grain} registrations by priority`} description={monthlyThin ? 'Only one calendar month is in this range, so there is a single bar.' : 'Tap, hover or focus a bar to see the counts.'} action={<SimulatedBadge />} />
+              <Figure id="trend" kind="rise" label={`${grain} registrations by priority`} head={['Period', ...SEVERITIES, 'Total']} rows={a.trend.map((t) => [t.label, t.Low, t.Moderate, t.High, t.Critical, t.total])}>
+                <BarChart data={a.trend} margin={{ left: -16, right: 8, top: 8 }}>
+                  <CartesianGrid stroke={chart.grid} vertical={false} />
+                  <XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} interval="equidistantPreserveStart" minTickGap={16} />
+                  <YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} />
+                  <Tooltip {...tip} content={<ChartTip order={SEVERITIES} swatch={sevColor} />} />
+                  {SEVERITIES.map((s) => <Bar key={s} dataKey={s} stackId="p" fill={chart.severity[s]} isAnimationActive={false} shape={(p: unknown) => <Segment {...(p as SegmentProps)} level={s} />} />)}
+                </BarChart>
+              </Figure>
+              <PriorityLegend />
             </Card>
             <Card className="min-w-0">
               <CardHeader title="Average waiting time trend" description="Minutes, by period." action={<SimulatedBadge />} />
-              {ch('wait', 'draw', <LineChart data={a.trend} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} interval="preserveStartEnd" /><YAxis tick={chart.tick} stroke={chart.axis} unit=" m" /><Tooltip {...tip} formatter={(v) => [`${v} min`, 'Average wait']} /><Line type="monotone" dataKey="avgWait" name="Average wait" stroke={chart.primary} strokeWidth={2} dot={a.trend.length < 12} isAnimationActive={false} /></LineChart>)}
+              <Figure id="wait" kind="draw" label="Average waiting time trend, minutes" head={['Period', 'Average wait (min)']} rows={a.trend.map((t) => [t.label, t.avgWait])}>
+                <LineChart data={a.trend} margin={{ left: -16, right: 8, top: 8 }}>
+                  <CartesianGrid stroke={chart.grid} vertical={false} />
+                  <XAxis dataKey="label" tick={chart.tick} stroke={chart.axis} interval="equidistantPreserveStart" minTickGap={16} padding={{ left: 14, right: 14 }} />
+                  <YAxis tick={chart.tick} stroke={chart.axis} />
+                  <Tooltip {...tip} content={<ChartTip format={(v) => `${v} min`} />} />
+                  <Line type="monotone" dataKey="avgWait" name="Average wait" stroke={chart.primary} strokeWidth={2} dot={a.trend.length < 12} isAnimationActive={false} />
+                </LineChart>
+              </Figure>
             </Card>
             <Card className="min-w-0">
               <CardHeader title="Priority distribution" description="Share of registrations." action={<SimulatedBadge />} />
-              {ch('priority', 'sweep', <PieChart><Pie data={a.priority.filter((p) => p.count > 0)} dataKey="count" nameKey="priority" innerRadius={55} outerRadius={90} isAnimationActive={false} stroke="var(--surface)">{a.priority.filter((p) => p.count > 0).map((p) => <Cell key={p.priority} fill={chart.severity[p.priority]} />)}</Pie><Tooltip {...tip} formatter={(v, n) => [`${v} (${a.priority.find((p) => p.priority === n)?.share}%)`, n]} /><Legend /></PieChart>)}
+              <Figure id="priority" kind="sweep" label="Priority distribution" head={['Priority', 'Registrations', 'Share (%)']} rows={a.priority.map((p) => [p.priority, p.count, p.share])}>
+                <PieChart>
+                  <Pie data={a.priority.filter((p) => p.count > 0)} dataKey="count" nameKey="priority" innerRadius={55} outerRadius={90} isAnimationActive={false} stroke="var(--surface)">
+                    {a.priority.filter((p) => p.count > 0).map((p) => <Cell key={p.priority} fill={chart.severity[p.priority]} />)}
+                  </Pie>
+                  <Tooltip {...tip} content={<ChartTip swatch={sevColor} format={(v, n) => `${v} (${a.priority.find((p) => p.priority === n)?.share}%)`} />} />
+                </PieChart>
+              </Figure>
+              <PriorityLegend rows={a.priority} />
             </Card>
             <Card className="min-w-0">
               <CardHeader title="Arrival mode" description="How patients arrived. Assigned for the demo; the dataset has no arrival mode." action={<SimulatedBadge />} />
-              {ch('modes', 'across', <BarChart data={a.modes} layout="vertical" margin={{ left: 24, right: 16, top: 8 }}><CartesianGrid stroke={chart.grid} horizontal={false} /><XAxis type="number" tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><YAxis type="category" dataKey="mode" tick={chart.tick} stroke={chart.axis} width={110} /><Tooltip {...tip} /><Bar dataKey="count" name="Patients" fill={chart.primary} radius={[0, 6, 6, 0]} isAnimationActive={false} /></BarChart>)}
+              <Figure id="modes" kind="across" label="Arrival mode" head={['Mode', 'Patients']} rows={a.modes.map((m) => [m.mode, m.count])}>
+                <BarChart data={a.modes} layout="vertical" margin={{ left: 24, right: 16, top: 8 }}>
+                  <CartesianGrid stroke={chart.grid} horizontal={false} />
+                  <XAxis type="number" tick={chart.tick} stroke={chart.axis} allowDecimals={false} />
+                  <YAxis type="category" dataKey="mode" tick={chart.tick} stroke={chart.axis} width={110} />
+                  <Tooltip {...tip} content={<ChartTip />} />
+                  <Bar dataKey="count" name="Patients" fill={chart.primary} radius={[0, 6, 6, 0]} isAnimationActive={false} />
+                </BarChart>
+              </Figure>
             </Card>
             <Card className="min-w-0">
               <CardHeader title="Patient status" description="Current status of patients registered in this range." action={<SimulatedBadge />} />
-              {ch('status', 'rise', <BarChart data={a.status} margin={{ left: -16, right: 8, top: 8 }}><CartesianGrid stroke={chart.grid} vertical={false} /><XAxis dataKey="status" tick={chart.tick} stroke={chart.axis} interval={0} /><YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} /><Tooltip {...tip} /><Bar dataKey="count" name="Patients" fill={chart.secondary} radius={[6, 6, 0, 0]} isAnimationActive={false} /></BarChart>)}
+              <Figure id="status" kind="rise" label="Patient status" head={['Status', 'Patients']} rows={a.status.map((r) => [r.status, r.count])}>
+                <BarChart data={a.status} margin={{ left: -16, right: 8, top: 8 }}>
+                  <CartesianGrid stroke={chart.grid} vertical={false} />
+                  <XAxis dataKey="status" tick={chart.tick} stroke={chart.axis} interval={0} />
+                  <YAxis tick={chart.tick} stroke={chart.axis} allowDecimals={false} />
+                  <Tooltip {...tip} content={<ChartTip />} />
+                  <Bar dataKey="count" name="Patients" fill={chart.secondary} radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                </BarChart>
+              </Figure>
             </Card>
             <Card className="min-w-0">
               <CardHeader title="Department capacity" description="Rooms in use right now, by zone." action={<SimulatedBadge />} />

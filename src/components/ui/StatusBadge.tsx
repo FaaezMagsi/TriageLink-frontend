@@ -27,8 +27,8 @@ export function StatusBadge({ status, children, className }: { status: Status; c
 export const StatusDot = ({ status, className }: { status: Status; className?: string }) => {
   const { Icon, label, dot } = STYLE[status]
   return (
-    <span role="img" aria-label={label} className={cn('grid size-4 place-items-center rounded-full text-white ring-2 ring-[var(--surface)]', dot, className)}>
-      <Icon className="size-2.5" style={{ strokeWidth: 2.6 }} aria-hidden="true" />
+    <span role="img" aria-label={label} className={cn('grid size-[16px] place-items-center rounded-full text-white ring-2 ring-[var(--surface)]', dot, className)}>
+      <Icon className="size-[10px]" style={{ strokeWidth: 2.6 }} aria-hidden="true" />
     </span>
   )
 }

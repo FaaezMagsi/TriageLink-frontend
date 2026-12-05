@@ -55,13 +55,13 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
   const navLabel = isLg ? (collapsed ? 'Expand sidebar' : 'Collapse sidebar') : 'Open navigation'
 
   return (
-    <header className="pointer-events-none sticky top-0 z-30 px-page-x pt-2.5 md:pt-3">
+    <header className="pointer-events-none sticky top-0 z-30 px-page-x pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-3">
       <div aria-hidden="true" data-on={scrolled || undefined} className="scroll-edge" />
       <div data-scrolled={scrolled || undefined} className="island animate-island pointer-events-auto mx-auto max-w-[90rem]">
-      <div className="relative flex h-14 items-center gap-2 px-2.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] md:gap-4 md:px-3">
+      <div className="relative flex h-[56px] items-center gap-2 px-2.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] md:gap-4 md:px-3">
         {/* Phone: brand */}
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 md:hidden">
-          {!title && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-ink"><Activity className="size-[18px]" aria-hidden="true" /></span>}
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden md:hidden">
+          {!title && <span className="grid size-[36px] shrink-0 place-items-center rounded-xl bg-primary text-primary-ink"><Activity className="size-[18px]" aria-hidden="true" /></span>}
           {smallTitle ?? <span className="hidden truncate text-headline text-ink min-[430px]:inline">TriageLink</span>}
         </div>
 
@@ -87,7 +87,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
         </div>
 
         {/* Group 3: status and account */}
-        <div className="flex items-center gap-2 md:justify-end md:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 md:justify-end md:gap-2.5">
           {roomy && (
             <>
               <div className="whitespace-nowrap text-right leading-tight" aria-label="Current date and time">
@@ -97,7 +97,7 @@ export function Topbar({ collapsed, isLg, onToggleCollapse, onOpenDrawer }: Prop
               <span className="h-6 w-px bg-line" aria-hidden="true" />
             </>
           )}
-          <div className="cluster flex items-center gap-0.5 rounded-full p-1">
+          <div className="cluster flex items-center gap-[2px] rounded-full p-[4px]">
             <IconButton label="Search patients" icon={<Search />} variant="plain" size="sm" className="text-ink-2 md:hidden" aria-expanded={searchOpen} onClick={() => setSearchOpen((o) => !o)} />
             <NotificationsMenu />
             <ThemeSwitch />

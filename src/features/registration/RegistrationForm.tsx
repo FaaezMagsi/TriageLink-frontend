@@ -231,7 +231,7 @@ export function RegistrationForm() {
               <Field label="First name" error={e.firstName?.message}>{(p) => <Input {...p} autoComplete="off" {...register('firstName')} />}</Field>
               <Field label="Last name" error={e.lastName?.message}>{(p) => <Input {...p} autoComplete="off" {...register('lastName')} />}</Field>
               <div className="flex flex-col gap-2">
-                <Field label="Age (years)" error={e.age?.message} hint="Enter 0 for a baby under one year.">{(p) => <Input {...p} type="number" inputMode="decimal" step="any" suffix="years" {...register('age', { valueAsNumber: true })} />}</Field>
+                <Field label="Age (years)" error={e.age?.message} hint="Enter 0 for a baby under one year.">{(p) => <Input {...p} type="number" inputMode="numeric" step="any" suffix="years" {...register('age', { valueAsNumber: true })} />}</Field>
                 {ageIssue && !e.age && <IssueNote category={ageIssue.category}>{ageIssue.explanation}</IssueNote>}
                 {ageMismatch && !e.age && <Warn>The date of birth gives an age of {ageFromDob}. Please check which is right. Neither value has been changed.</Warn>}
               </div>

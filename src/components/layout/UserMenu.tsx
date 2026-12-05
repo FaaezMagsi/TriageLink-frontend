@@ -12,7 +12,7 @@ export function UserMenu({ showName }: { showName?: boolean }) {
   return (
     <Dropdown
       trigger={({ props }) => (
-        <button type="button" aria-label={`Account menu for ${DEMO_USER.name}`} className={cn('flex h-10 items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-sunken active:bg-line pointer-coarse:h-11', showName && 'pr-3')} {...props}>
+        <button type="button" aria-label={`Account menu for ${DEMO_USER.name}`} className={cn('flex h-[40px] items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-sunken active:bg-line pointer-coarse:h-[44px]', showName && 'pr-3')} {...props}>
           <span className="relative grid shrink-0 place-items-center rounded-full bg-[conic-gradient(from_200deg,var(--accent),var(--plum),var(--accent))] p-[2px]"><Avatar name={DEMO_USER.name} size="sm" status={DEMO_USER.status} className="!bg-surface ring-2 ring-[var(--surface)]" /></span>
           {showName && <><span className="whitespace-nowrap text-callout font-semibold text-ink">{DEMO_USER.name}</span><ChevronDown className="size-4 text-muted" aria-hidden="true" /></>}
         </button>

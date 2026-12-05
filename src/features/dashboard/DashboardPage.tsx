@@ -69,7 +69,7 @@ export function DashboardPage() {
     <Page>
       <PageHeader
         title="Overview"
-        description="The emergency department right now, from simulated data."
+        description={<span className="hidden sm:inline">The emergency department right now, from simulated data.</span>}
         actions={<PrimaryButton onClick={(ev) => navigate(ROUTES.registration.path, ev.currentTarget)} leftIcon={<UserPlus className="size-5" aria-hidden="true" />}>New registration</PrimaryButton>}
         badge={
           <span className="inline-flex items-center gap-1">

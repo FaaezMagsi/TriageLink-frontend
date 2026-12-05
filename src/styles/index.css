@@ -103,6 +103,8 @@
   html.app-scroll { overflow-y: scroll; }
   html.dark { color-scheme: dark; }
   html, body, #root { min-height: 100%; }
+  /* viewport-fit=cover: keep content clear of the notch when the phone is turned sideways. */
+  body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
   body {
     background-color: var(--bg);
     color: var(--ink);
@@ -456,6 +458,9 @@
 
 /* Chart legends: keep the swatch coloured, but never colour the words (yellow text on white is 1.6:1). */
 .recharts-legend-item-text { color: var(--ink-2) !important; }
+/* Chromium draws its heavy default focus ring around an SVG element that a tap or click focuses (Recharts makes its
+   layers, slices and surface focusable). Keyboard focus is unaffected: it still gets the normal ring from :focus-visible. */
+.recharts-wrapper :is(svg, g, path)[tabindex]:focus:not(:focus-visible) { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }

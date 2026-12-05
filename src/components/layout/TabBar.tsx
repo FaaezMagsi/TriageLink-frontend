@@ -23,7 +23,7 @@ const Pill = () => <motion.span layoutId="tabbar-pill" transition={spring} class
 /** A selected tab's symbol turns solid, as in an iOS tab bar. The queue symbol is only lines, so it gets heavier instead. */
 const solid = (Glyph: LucideIcon) => (Glyph === ROUTES.triageQueue.Icon ? 'glyph-heavy' : 'glyph-solid')
 
-const ITEM = 'flex h-16 w-full flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors'
+const ITEM = 'flex h-[64px] w-full flex-col items-center justify-center gap-0.5 text-[12px] font-medium transition-colors'
 
 /** Phone navigation. Always visible, so people never lose track of where they are. Hidden from 768 px up. */
 export function TabBar({ onMore }: { onMore: () => void }) {
@@ -44,7 +44,7 @@ export function TabBar({ onMore }: { onMore: () => void }) {
                 <span className="relative grid h-8 w-14 place-items-center rounded-full">
                   {active && <Pill />}
                   <Glyph as={Icon} filled={active} className={cn('relative size-[22px]', solid(Icon))} />
-                  {badge && <span key={alerts} aria-hidden="true" className="animate-pop num absolute -right-0.5 top-0 grid min-w-[1.125rem] place-items-center rounded-full bg-crit-solid px-1 text-caption font-semibold leading-[1.125rem] text-on-crit-solid ring-2 ring-[var(--bg)]">{alerts}</span>}
+                  {badge && <span key={alerts} aria-hidden="true" className="animate-pop num absolute -right-0.5 top-0 grid min-w-[18px] place-items-center rounded-full bg-crit-solid px-1 text-[12px] font-semibold leading-[18px] text-on-crit-solid ring-2 ring-[var(--bg)]">{alerts}</span>}
                 </span>
                 {label}
               </Link>
