@@ -21,113 +21,104 @@
 
 :root {
   /* ── Surfaces ───────────────────────────────────────────── */
-  /* THEME: Ivory & Navy. Warm ivory grounds and cards; navy is the tint for actions, selection and links. */
-  --bg: #f2eee9;
-  --sunken: #ebe6e5;
-  --surface: #fcfaf8;
-  --raised: #fffdfc;
-  --overlay: rgb(14 20 38 / 0.42);
+  /* THEME: Apple neutral (experimental branch). iOS/macOS grouped grey grounds, white cards, system blue accent.
+     Values follow Apple's system palette and apple.com; priority colours are unchanged. */
+  --bg: #f2f2f7;
+  --sunken: #e5e5ea;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --overlay: rgb(0 0 0 / 0.4);
 
   /* ── Text (contrast on --surface / --bg / --sunken) ─────── */
-  --ink: #151b2c;      /* 17.0 / 13.4 / 11.8 */
-  --ink-2: #323a4e;
-  --muted: #545966;    /*  6.9 /  5.6 /  4.8 */
-  --faint: #807f84;    /* 4.2:1 non-text only */
+  --ink: #1d1d1f;      /* 17.0 / 13.4 / 11.8 */
+  --ink-2: #3a3a3c;
+  --muted: #636366;    /*  6.9 /  5.6 /  4.8 */
+  --faint: #8e8e93;    /* 4.2:1 non-text only */
   --topbar-bottom: 4.25rem; /* where content can stick below the floating top bar (md and up) */
-  --room-tile: #151b2c; /* ground for priority bars in the room map */
+  --room-tile: #1c1c1e; /* ground for priority bars in the room map */
 
   /* ── Lines ──────────────────────────────────────────────── */
-  --line: #e4dee0;
-  --line-strong: #d3ccd2;
-  --control: #6a6b72;  /* 5.0 on --surface, 3.6 on --sunken */
+  --line: #e5e5ea;
+  --line-strong: #d1d1d6;
+  --control: #6e6e73;  /* 5.0 on --surface, 3.6 on --sunken */
 
   /* ── Interactive ────────────────────────────────────────── */
   /* Navy: the one main action, selection and links (13:1 on ivory cards). */
-  --primary: #172a54;
-  --primary-hover: #0f1e40;
-  --primary-ink: #fbf8f0;
-  --on-fill: var(--primary);           /* switches, checkboxes and radios when on: >= 3:1 against cards */
-  --on-fill-hover: var(--primary-hover);
-  --accent: #223a6e;
-  --accent-ink: #1b3162;
-  --accent-tint: rgb(27 49 98 / 0.08);
-  --accent-tint-hover: rgb(27 49 98 / 0.13);
-  --accent-tint-active: rgb(27 49 98 / 0.19);
-  --focus: #223a6e;
+  --primary: #0071e3;
+  --primary-hover: #0062c4;
+  --primary-ink: #ffffff;
+  --on-fill: #0071e3;           /* switches, checkboxes and radios when on: >= 3:1 against cards */
+  --on-fill-hover: #0062c4;
+  --accent: #0066cc;
+  --accent-ink: #0066cc;
+  --accent-tint: rgb(0 113 227 / 0.1);
+  --accent-tint-hover: rgb(0 113 227 / 0.15);
+  --accent-tint-active: rgb(0 113 227 / 0.2);
+  --focus: #0071e3;
 
   /* ── Floating top bar: frosted glass with a lit edge and a soft shadow ── */
-  --island-fill: linear-gradient(180deg, rgb(255 254 253 / 0.72), rgb(249 245 247 / 0.56));
-  --island-edge-top: rgb(255 255 255 / 0.98);
-  --island-edge-bottom: rgb(84 66 104 / 0.18);
-  --island-shadow: 0 1px 2px rgb(60 44 78 / 0.05), 0 14px 32px -20px rgb(60 44 78 / 0.3);
-  --island-shadow-lifted: 0 2px 4px rgb(60 44 78 / 0.06), 0 18px 36px -18px rgb(46 32 66 / 0.42);
+  --island-fill: rgb(255 255 255 / 0.72);
+  --island-edge-top: rgb(255 255 255 / 0.9);
+  --island-edge-bottom: rgb(0 0 0 / 0.08);
+  --island-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -16px rgb(0 0 0 / 0.2);
+  --island-shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.05), 0 16px 34px -16px rgb(0 0 0 / 0.28);
 
   /* ── Brand accents: plum for identity, lavender for quiet highlights. Never used for clinical priority. ── */
-  --plum: #6e2a57;
-  --plum-tint: rgb(110 42 87 / 0.09);
-  --lav-tint: rgb(132 112 176 / 0.12);
+  --plum: #8944ab;
+  --plum-tint: rgb(175 82 222 / 0.1);
+  --lav-tint: rgb(118 118 128 / 0.12);
 
   /* ── App canvas: still, soft light behind everything, warm ivory with lavender-grey undertones ── */
-  --app-ambient:
-    radial-gradient(64rem 42rem at 18% -12%, rgb(168 152 205 / 0.2), transparent 70%),
-    radial-gradient(52rem 38rem at 104% 6%, rgb(224 201 160 / 0.26), transparent 70%),
-    radial-gradient(60rem 44rem at 84% 108%, rgb(158 144 196 / 0.18), transparent 70%),
-    radial-gradient(44rem 32rem at 24% 100%, rgb(156 88 130 / 0.07), transparent 70%);
+  --app-ambient: none;
 
   /* ── Materials, from quiet to floating: card < control < float ── */
-  --card-fill: linear-gradient(160deg, rgb(255 254 252 / 0.9), rgb(253 250 247 / 0.72) 55%, rgb(250 247 251 / 0.78));
+  --card-fill: #ffffff;
   --card-solid: var(--surface);
-  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(84 66 96 / 0.09), 0 1px 2px rgb(60 44 66 / 0.05), 0 16px 34px -24px rgb(60 44 78 / 0.32);
-  --card-shadow-hover: inset 0 1px 0 #fff, 0 0 0 1px rgb(84 66 128 / 0.18), 0 2px 4px rgb(60 44 66 / 0.06), 0 24px 44px -24px rgb(52 36 78 / 0.42);
-  --control-fill: linear-gradient(180deg, rgb(255 255 255 / 0.88), rgb(250 247 248 / 0.66));
-  --control-fill-hover: linear-gradient(180deg, #ffffff, rgb(245 241 249 / 0.92));
-  --control-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(80 62 92 / 0.15), 0 4px 10px -6px rgb(60 44 78 / 0.28);
-  --track-fill: rgb(112 96 132 / 0.1);
-  --track-shadow: inset 0 1px 2px rgb(60 44 78 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.65);
-  --pill-fill: linear-gradient(180deg, #ffffff, #faf7fb);
-  --pill-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(52 36 78 / 0.1), 0 5px 14px -5px rgb(52 36 78 / 0.42);
-  --pill-edge: rgb(80 66 92 / 0.18);   /* soft hairline round the selected segment */
-  --float-fill: rgb(255 253 252 / 0.86);
-  --float-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(72 54 86 / 0.12), 0 28px 60px -22px rgb(36 24 54 / 0.38);
-  --primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 20px -12px rgb(18 30 76 / 0.7);
-  --search-fill: #f7f4f4;
+  --card-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.04);
+  --card-shadow-hover: 0 0 0 1px rgb(0 0 0 / 0.08), 0 6px 18px -8px rgb(0 0 0 / 0.16);
+  --control-fill: #ffffff;
+  --control-fill-hover: #f5f5f7;
+  --control-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.05);
+  --track-fill: rgb(118 118 128 / 0.12);
+  --track-shadow: none;
+  --pill-fill: #ffffff;
+  --pill-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+  --pill-edge: rgb(0 0 0 / 0.04);   /* soft hairline round the selected segment */
+  --float-fill: rgb(255 255 255 / 0.92);
+  --float-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.2);
+  --primary-shadow: none;
+  --search-fill: #eeeef0;
 
   /* ── Field edges: a soft gradient hairline, lighter on top and deeper below, like light catching a glass edge.
         The solid --control border is kept for increased-contrast mode. ── */
-  --field-top: rgb(80 66 88 / 0.34);
-  --field-bottom: rgb(80 66 88 / 0.5);
-  --field-top-hover: rgb(80 66 88 / 0.52);
-  --field-bottom-hover: rgb(80 66 88 / 0.66);
-  --field-edge: rgb(80 66 88 / 0.5);
+  --field-top: rgb(60 60 67 / 0.29);
+  --field-bottom: rgb(60 60 67 / 0.29);
+  --field-top-hover: rgb(60 60 67 / 0.45);
+  --field-bottom-hover: rgb(60 60 67 / 0.45);
+  --field-edge: rgb(60 60 67 / 0.36);
 
   /* ── Sidebar: ivory frosted glass over soft navy and sand light ── */
-  --side-solid: #f5f1e8;
-  --side-fill: linear-gradient(165deg, rgb(255 253 248 / 0.82), rgb(248 244 234 / 0.64) 40%, rgb(243 238 226 / 0.62) 70%, rgb(255 252 244 / 0.74));
-  --side-edge: rgb(255 253 246 / 0.9);
-  --side-shadow: inset 0 1px 0 #fffdf7, inset 0 0 28px rgb(255 252 242 / 0.4), 0 0 0 1px rgb(110 90 46 / 0.11), 0 18px 40px -18px rgb(46 42 36 / 0.3);
-  --side-ambient: 
-    radial-gradient(circle 74px at 96% 17%, transparent 46%, rgb(255 253 246 / 0.85) 62%, transparent 80%),
-    radial-gradient(170px 190px at 8% 3%, rgb(36 58 112 / 0.3), transparent 72%),
-    radial-gradient(190px 250px at 100% 36%, rgb(214 190 134 / 0.5), transparent 72%),
-    radial-gradient(210px 240px at 88% 82%, rgb(70 92 146 / 0.26), transparent 72%),
-    radial-gradient(180px 180px at 6% 100%, rgb(190 162 104 / 0.42), transparent 74%),
-    linear-gradient(rgb(218 210 192 / 0.4), rgb(218 210 192 / 0.4));
-  --side-divider: rgb(74 62 34 / 0.16);
-  --side-hover: rgb(255 253 247 / 0.7);
-  --side-icon: #27324e;
-  --side-label: #555a68;
-  --side-select: rgb(27 49 98 / 0.12);
-  --side-select-fill: linear-gradient(180deg, rgb(232 227 214 / 0.95), rgb(219 213 199 / 0.85));
-  --side-select-edge: rgb(255 253 246 / 0.85);
-  --side-bar: #172a54;
+  --side-solid: #f5f5f7;
+  --side-fill: rgb(246 246 248 / 0.82);
+  --side-edge: rgb(255 255 255 / 0.8);
+  --side-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 10px 30px -18px rgb(0 0 0 / 0.2);
+  --side-ambient: none;
+  --side-divider: rgb(60 60 67 / 0.12);
+  --side-hover: rgb(0 0 0 / 0.04);
+  --side-icon: #0066cc;
+  --side-label: #636366;
+  --side-select: rgb(0 0 0 / 0.07);
+  --side-select-fill: rgb(0 0 0 / 0.07);
+  --side-select-edge: transparent;
+  --side-bar: #0071e3;
   --side-badge: linear-gradient(180deg, rgb(255 226 222 / 0.96), rgb(249 200 194 / 0.9));
   --side-badge-ink: #a10018;
-  --brand-fill: linear-gradient(180deg, #223b72, #122349);
+  --brand-fill: linear-gradient(180deg, #1a8cff, #0071e3);
 
   /* ── Sign-in brand panel (always a dark panel) ──────────── */
-  --hero-bg: #0b1022;
-  --hero-orb: #34569f;
-  --hero-glow: rgb(74 106 184 / 0.32);
+  --hero-bg: #000000;
+  --hero-orb: #0a84ff;
+  --hero-glow: rgb(10 132 255 / 0.3);
 
   /* ── Severity: clinical priority only. fg = text, tint = soft fill, dot = system colour ── */
   --crit: #b30018;  --crit-tint: rgb(255 59 48 / 0.09);   --crit-dot: #ff3b30;
@@ -150,21 +141,21 @@
   --flag-ok: var(--success);   --flag-ok-tint: var(--success-tint);
 
   /* ── Charts ─────────────────────────────────────────────── */
-  --chart-1: #223a6e;
-  --chart-2: #8d877a;   /* 3.9:1 on white */
-  --chart-grid: #e3ddd0;
-  --chart-axis: #545966;
+  --chart-1: #0071e3;
+  --chart-2: #8e8e93;   /* 3.9:1 on white */
+  --chart-grid: #e5e5ea;
+  --chart-axis: #6e6e73;
   /* Priority colours for charts: the same hues, a little softer, so large areas of colour sit well on the palette. */
   --chart-low: #5db97c; --chart-mod: #e4bd4f; --chart-high: #e9964a; --chart-crit: #e0605a;
 
   /* ── Elevation: hairline + soft depth. xs/sm = flat, md = card, lg = floating ── */
-  --sh-xs: 0 0 0 1px rgb(80 64 88 / 0.09);
-  --sh-sm: 0 0 0 1px rgb(80 64 88 / 0.09), 0 1px 2px rgb(60 44 66 / 0.06);
-  --sh-md: 0 0 0 1px rgb(80 64 88 / 0.08), 0 1px 3px rgb(60 44 66 / 0.06);
-  --sh-lg: 0 0 0 1px rgb(80 64 88 / 0.1), 0 14px 34px rgb(40 28 52 / 0.2);
+  --sh-xs: 0 0 0 1px rgb(0 0 0 / 0.05);
+  --sh-sm: 0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.05);
+  --sh-md: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.06);
+  --sh-lg: 0 0 0 1px rgb(0 0 0 / 0.06), 0 14px 34px rgb(0 0 0 / 0.18);
 
   /* ── Glass: only the sticky bars that float over scrolling content ── */
-  --glass: color-mix(in srgb, var(--bg) 78%, transparent);
+  --glass: color-mix(in srgb, #f2f2f7 78%, transparent);
   --glass-blur: 20px;
 
   /* ── Shape ──────────────────────────────────────────────── */
@@ -226,93 +217,84 @@
 }
 
 .dark {
-  /* Warm Midnight Glass: warm charcoal grounds, each level a step lighter, with plum kept for accents.
+  /* Apple neutral dark: true black ground, #1C1C1E cards, #2C2C2E raised, system blue accent.
      Background < sidebar < cards < inputs < top bar and key figures < menus and dialogs. */
-  --bg: #1b1918;
-  --sunken: #353130;
-  --surface: #2b2826;
-  --raised: #3a3533;
-  --overlay: rgb(14 12 11 / 0.66);
+  --bg: #000000;
+  --sunken: #2c2c2e;
+  --surface: #1c1c1e;
+  --raised: #2c2c2e;
+  --overlay: rgb(0 0 0 / 0.6);
 
-  --ink: #f4f0ed;
-  --ink-2: #d0c9c4;
-  --muted: #b3aba6;    /* 6.5 on cards, 5.7 on inputs */
-  --faint: #968e89;
-  --room-tile: #3b3634;
+  --ink: #f5f5f7;
+  --ink-2: #d1d1d6;
+  --muted: #98989f;    /* 6.5 on cards, 5.7 on inputs */
+  --faint: #636366;
+  --room-tile: #2c2c2e;
 
-  --line: #3b3634;
-  --line-strong: #4b4542;
-  --control: #968e89;  /* >= 3:1 on cards, inputs and menus */
+  --line: #38383a;
+  --line-strong: #48484a;
+  --control: #8e8e93;  /* >= 3:1 on cards, inputs and menus */
 
-  --primary: #4a69b5;
-  --primary-hover: #5a78c2;
-  --primary-ink: #fbfcff;
-  --on-fill: #6b8bd6;                  /* 4.1:1 on cards */
-  --on-fill-hover: #7b99de;
-  --accent: #a9bdf0;
-  --accent-ink: #c6d3f7;
-  --accent-tint: rgb(169 189 240 / 0.17);
-  --accent-tint-hover: rgb(169 189 240 / 0.24);
-  --accent-tint-active: rgb(169 189 240 / 0.32);
-  --focus: #c2d0f8;
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+  --primary-ink: #ffffff;
+  --on-fill: #0a84ff;                  /* 4.1:1 on cards */
+  --on-fill-hover: #409cff;
+  --accent: #2997ff;
+  --accent-ink: #64b5ff;
+  --accent-tint: rgb(10 132 255 / 0.18);
+  --accent-tint-hover: rgb(10 132 255 / 0.25);
+  --accent-tint-active: rgb(10 132 255 / 0.32);
+  --focus: #409cff;
 
-  --island-fill: linear-gradient(180deg, rgb(61 56 53 / 0.8), rgb(47 43 41 / 0.7));
-  --island-edge-top: rgb(255 238 226 / 0.17);
-  --island-edge-bottom: rgb(255 238 226 / 0.04);
-  --island-shadow: 0 16px 34px -22px rgb(8 6 5 / 0.8);
-  --island-shadow-lifted: 0 20px 40px -18px rgb(8 6 5 / 0.9);
+  --island-fill: rgb(28 28 30 / 0.72);
+  --island-edge-top: rgb(255 255 255 / 0.1);
+  --island-edge-bottom: rgb(255 255 255 / 0.03);
+  --island-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.9);
+  --island-shadow-lifted: 0 18px 38px -16px rgb(0 0 0 / 0.95);
 
-  --plum: #e0b2d8;
-  --plum-tint: rgb(137 92 131 / 0.3);
-  --lav-tint: rgb(232 214 200 / 0.07);
-  --app-ambient:
-    radial-gradient(62rem 42rem at 18% -12%, rgb(150 118 100 / 0.15), transparent 70%),
-    radial-gradient(52rem 38rem at 104% 4%, rgb(170 142 106 / 0.1), transparent 70%),
-    radial-gradient(58rem 42rem at 82% 110%, rgb(74 105 181 / 0.1), transparent 70%),
-    radial-gradient(40rem 30rem at 24% 100%, rgb(140 104 82 / 0.08), transparent 70%);
-  --card-fill: linear-gradient(160deg, rgb(48 44 42 / 0.92), rgb(43 40 38 / 0.87) 55%, rgb(46 41 40 / 0.89));
-  --card-shadow: inset 0 1px 0 rgb(255 240 230 / 0.065), 0 0 0 1px rgb(75 69 66 / 0.85), 0 20px 40px -26px rgb(8 6 5 / 0.75);
-  --card-shadow-hover: inset 0 1px 0 rgb(255 240 230 / 0.11), 0 0 0 1px rgb(169 189 240 / 0.46), 0 28px 48px -26px rgb(8 6 5 / 0.9);
-  --control-fill: linear-gradient(180deg, rgb(74 68 65 / 0.85), rgb(61 56 53 / 0.78));
-  --control-fill-hover: linear-gradient(180deg, rgb(90 83 79 / 0.92), rgb(73 67 64 / 0.88));
-  --control-shadow: inset 0 1px 0 rgb(255 240 230 / 0.08), 0 0 0 1px rgb(255 236 224 / 0.1), 0 6px 14px -10px rgb(8 6 5 / 0.8);
-  --track-fill: rgb(15 13 12 / 0.46);
-  --track-shadow: inset 0 0 0 1px rgb(255 236 224 / 0.08);
-  --pill-fill: linear-gradient(180deg, #57504c, #48423f);
-  --pill-shadow: inset 0 1px 0 rgb(255 240 230 / 0.13), 0 1px 2px rgb(8 6 5 / 0.4), 0 6px 16px -7px rgb(8 6 5 / 0.95);
-  --pill-edge: rgb(255 236 224 / 0.18);
-  --float-fill: rgb(63 57 55 / 0.91);
-  --float-shadow: inset 0 1px 0 rgb(255 240 230 / 0.11), 0 0 0 1px rgb(255 236 224 / 0.13), 0 34px 70px -22px rgb(6 4 3 / 0.85);
-  --primary-shadow: inset 0 1px 0 rgb(240 246 255 / 0.22), 0 12px 24px -14px rgb(74 105 181 / 0.75);
-  --search-fill: #353130;
+  --plum: #da8fff;
+  --plum-tint: rgb(191 90 242 / 0.2);
+  --lav-tint: rgb(255 255 255 / 0.06);
+  --app-ambient: none;
+  --card-fill: #1c1c1e;
+  --card-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --card-shadow-hover: 0 0 0 1px rgb(255 255 255 / 0.14);
+  --control-fill: #2c2c2e;
+  --control-fill-hover: #3a3a3c;
+  --control-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  --track-fill: rgb(118 118 128 / 0.24);
+  --track-shadow: none;
+  --pill-fill: #636366;
+  --pill-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
+  --pill-edge: rgb(255 255 255 / 0.06);
+  --float-fill: rgb(44 44 46 / 0.94);
+  --float-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 54px -12px rgb(0 0 0 / 0.7);
+  --primary-shadow: none;
+  --search-fill: #2c2c2e;
 
-  --field-top: rgb(210 196 186 / 0.38);
-  --field-bottom: rgb(210 196 186 / 0.34);
-  --field-top-hover: rgb(220 204 192 / 0.58);
-  --field-bottom-hover: rgb(220 204 192 / 0.53);
-  --field-edge: rgb(210 196 186 / 0.55);
+  --field-top: rgb(235 235 245 / 0.22);
+  --field-bottom: rgb(235 235 245 / 0.22);
+  --field-top-hover: rgb(235 235 245 / 0.36);
+  --field-bottom-hover: rgb(235 235 245 / 0.36);
+  --field-edge: rgb(235 235 245 / 0.3);
 
-  --side-solid: #272423;
-  --side-fill: linear-gradient(165deg, rgb(58 52 49 / 0.82), rgb(39 36 35 / 0.86) 44%, rgb(38 35 34 / 0.88) 72%, rgb(58 49 47 / 0.8));
-  --side-edge: rgb(255 234 220 / 0.11);
-  --side-shadow: inset 0 1px 0 rgb(255 240 230 / 0.08), 0 20px 42px -20px rgb(8 6 5 / 0.85);
-  --side-ambient: 
-    radial-gradient(circle 74px at 96% 17%, transparent 46%, rgb(235 220 200 / 0.1) 62%, transparent 80%),
-    radial-gradient(170px 190px at 8% 3%, rgb(176 140 116 / 0.28), transparent 72%),
-    radial-gradient(190px 250px at 100% 36%, rgb(170 142 100 / 0.18), transparent 72%),
-    radial-gradient(210px 240px at 88% 80%, rgb(137 92 131 / 0.16), transparent 72%),
-    radial-gradient(180px 180px at 6% 100%, rgb(160 114 92 / 0.22), transparent 74%);
-  --side-divider: rgb(255 234 220 / 0.12);
-  --side-hover: rgb(244 240 237 / 0.065);
-  --side-icon: #d6cfca;
-  --side-label: #b0a8a3;
-  --side-select: rgb(232 214 200 / 0.14);
-  --side-select-fill: linear-gradient(180deg, rgb(238 220 208 / 0.15), rgb(200 178 170 / 0.1));
-  --side-select-edge: rgb(255 234 220 / 0.14);
-  --side-bar: #b997c4;
+  --side-solid: #1c1c1e;
+  --side-fill: rgb(28 28 30 / 0.82);
+  --side-edge: rgb(255 255 255 / 0.08);
+  --side-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --side-ambient: none;
+  --side-divider: rgb(84 84 88 / 0.6);
+  --side-hover: rgb(255 255 255 / 0.06);
+  --side-icon: #2997ff;
+  --side-label: #98989f;
+  --side-select: rgb(255 255 255 / 0.1);
+  --side-select-fill: rgb(255 255 255 / 0.1);
+  --side-select-edge: transparent;
+  --side-bar: #0a84ff;
   --side-badge: linear-gradient(180deg, rgb(255 96 100 / 0.34), rgb(214 52 66 / 0.3));
   --side-badge-ink: #ffd3d3;
-  --brand-fill: linear-gradient(180deg, #986a92, #754c70);
+  --brand-fill: linear-gradient(180deg, #1a8cff, #0071e3);
 
   --crit: #ff837c;  --crit-tint: rgb(255 69 58 / 0.17);   --crit-dot: #ff5249;
   --crit-tint-hover: rgb(255 69 58 / 0.25);  --crit-tint-active: rgb(255 69 58 / 0.33);
@@ -323,44 +305,44 @@
 
   --flag-miss: #bcb5b0;  --flag-miss-tint: rgb(170 158 150 / 0.2);
 
-  --chart-1: #a9bdf0;
-  --chart-2: #857d78;
-  --chart-grid: #3b3634;
-  --chart-axis: #b3aba6;
+  --chart-1: #0a84ff;
+  --chart-2: #8e8e93;
+  --chart-grid: #38383a;
+  --chart-axis: #98989f;
   --chart-low: #66c887; --chart-mod: #ebc760; --chart-high: #ef9d58; --chart-crit: #ee6f68;
 
   /* Dark surfaces separate by lightness; a hairline keeps them crisp */
-  --sh-xs: 0 0 0 1px rgb(255 236 224 / 0.09);
-  --sh-sm: 0 0 0 1px rgb(255 236 224 / 0.08);
-  --sh-md: 0 0 0 1px rgb(255 236 224 / 0.07);
-  --sh-lg: 0 0 0 1px rgb(255 236 224 / 0.12), 0 18px 42px rgb(8 6 5 / 0.6);
+  --sh-xs: 0 0 0 1px rgb(255 255 255 / 0.07);
+  --sh-sm: 0 0 0 1px rgb(255 255 255 / 0.07);
+  --sh-md: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --sh-lg: 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 42px rgb(0 0 0 / 0.7);
 
-  --glass: color-mix(in srgb, #312d2b 80%, transparent);
+  --glass: color-mix(in srgb, #1c1c1e 80%, transparent);
 
   /* Dark-only layers. */
-  --field-disabled: #282523;
-  --float-muted: #c2bab5;     /* secondary text on menus, where a selection tint can sit behind it */
-  --list-fill: #433d3b;       /* open select lists sit at the menu level */
-  --key-fill: radial-gradient(120% 95% at 100% 0%, rgb(235 214 196 / 0.1), transparent 62%), linear-gradient(160deg, rgb(59 54 51 / 0.95), rgb(48 44 42 / 0.92));
-  --key-fill-crit: radial-gradient(120% 95% at 100% 0%, rgb(255 82 73 / 0.2), transparent 62%), linear-gradient(160deg, rgb(62 50 48 / 0.95), rgb(49 44 42 / 0.92));
-  --hero-bg: #231f1d;
-  --hero-orb: #8a6a52;
-  --hero-glow: rgb(150 108 128 / 0.3);
+  --field-disabled: #232325;
+  --float-muted: #aeaeb2;     /* secondary text on menus, where a selection tint can sit behind it */
+  --list-fill: #2c2c2e;       /* open select lists sit at the menu level */
+  --key-fill: #1c1c1e;
+  --key-fill-crit: linear-gradient(180deg, rgb(255 69 58 / 0.16), transparent 60%), #1c1c1e;
+  --hero-bg: #000000;
+  --hero-orb: #0a84ff;
+  --hero-glow: rgb(10 132 255 / 0.25);
 }
 
 /* Increase Contrast: stronger text and boundaries, no tinted dependence */
 @media (prefers-contrast: more) {
   :root {
     --pill-edge: var(--control);
-    --muted: #3a4050;
-    --ink-2: #222a3c;
-    --line: #868072;
-    --line-strong: #6b6557;
-    --control: #3a4050;
-    --faint: #6b6557;
-    --accent-tint: rgb(27 49 98 / 0.16);
+    --muted: #48484a;
+    --ink-2: #2c2c2e;
+    --line: #8e8e93;
+    --line-strong: #6e6e73;
+    --control: #48484a;
+    --faint: #6e6e73;
+    --accent-tint: rgb(0 113 227 / 0.16);
     --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent); --side-label: var(--muted); --side-icon: var(--ink-2);
-    --chart-axis: #2c3242;
+    --chart-axis: #3a3a3c;
     /* Priority marks: Apple's Increase Contrast system colours (light), each about 4.5:1 on white. */
     --chart-low: #008932; --chart-mod: #a16a00; --chart-high: #c55300; --chart-crit: #e9152d;
     --low-dot: #008932; --mod-dot: #a16a00; --high-dot: #c55300; --crit-dot: #e9152d;
@@ -373,15 +355,15 @@
     --island-fill: var(--surface); --app-ambient: none;
   }
   .dark {
-    --muted: #ddd7d3;
-    --ink-2: #efeae6;
-    --line: #857c77;
-    --line-strong: #a0968f;
-    --control: #c2b9b3;
-    --faint: #b1a9a3;
-    --accent-tint: rgb(169 189 240 / 0.26);
+    --muted: #d1d1d6;
+    --ink-2: #e5e5ea;
+    --line: #8e8e93;
+    --line-strong: #aeaeb2;
+    --control: #c7c7cc;
+    --faint: #aeaeb2;
+    --accent-tint: rgb(41 151 255 / 0.26);
     --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent); --side-label: var(--muted); --side-icon: var(--ink-2);
-    --chart-axis: #ddd7d3;
+    --chart-axis: #d1d1d6;
     /* Priority marks: Apple's Increase Contrast system colours (dark). */
     --chart-low: #4ad968; --chart-mod: #fedf43; --chart-high: #ffa056; --chart-crit: #ff6165;
     --low-dot: #4ad968; --mod-dot: #fedf43; --high-dot: #ffa056; --crit-dot: #ff6165;
@@ -392,6 +374,6 @@
     --control-fill: var(--surface); --control-fill-hover: var(--sunken); --control-shadow: 0 0 0 1px var(--control);
     --track-shadow: inset 0 0 0 1px var(--control); --float-fill: var(--raised); --float-shadow: 0 0 0 1px var(--control);
     --island-fill: var(--surface); --app-ambient: none;
-    --float-muted: #ddd7d3; --list-fill: var(--raised); --key-fill: var(--surface); --key-fill-crit: linear-gradient(180deg, var(--crit-tint), transparent 60%), var(--surface);
+    --float-muted: #d1d1d6; --list-fill: var(--raised); --key-fill: var(--surface); --key-fill-crit: linear-gradient(180deg, var(--crit-tint), transparent 60%), var(--surface);
   }
 }
