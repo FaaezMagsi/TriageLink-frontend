@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn(flat ? 'segment-flat' : 'material-track', 'flex gap-0.5 rounded-full p-1 sm:gap-1', className)}
+      className={cn(flat ? 'segment-flat' : 'material-track', 'flex gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none] sm:gap-1 [&::-webkit-scrollbar]:hidden', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(e.currentTarget, 1) }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(e.currentTarget, -1) }
@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             tabIndex={on || (!options.includes(value) && o === options[0]) ? 0 : -1}
             onClick={() => onChange(o)}
             className={cn(
-              'relative h-9 min-w-0 flex-auto whitespace-nowrap rounded-full px-1.5 sm:flex-1 sm:px-3 text-callout font-semibold transition-[color,transform] active:scale-[0.97] pointer-coarse:h-11',
+              'relative h-9 min-w-fit flex-auto whitespace-nowrap rounded-full px-1.5 sm:flex-1 sm:px-3 text-callout font-semibold transition-[color,transform] active:scale-[0.97] pointer-coarse:h-11',
               on ? 'text-ink' : cn('text-muted hover:text-ink', flat ? 'hover:bg-line/60 dark:hover:bg-lav-tint' : 'hover:bg-lav-tint'),
             )}
           >

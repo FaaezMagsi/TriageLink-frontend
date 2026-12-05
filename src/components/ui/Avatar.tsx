@@ -5,7 +5,7 @@ const initials = (name: string) => name.replace(/^(Dr\.?|Mr\.?|Ms\.?)\s+/i, '').
 
 /** Initials avatar with an optional presence dot. */
 export function Avatar({ name, size = 'md', status, className }: { name: string; size?: 'sm' | 'md' | 'lg'; status?: Status; className?: string }) {
-  const dim = { sm: 'size-9 text-footnote', md: 'size-11 text-callout', lg: 'size-14 text-headline' }[size]
+  const dim = { sm: 'size-[36px] text-[13px]', md: 'size-[44px] text-callout', lg: 'size-[56px] text-headline' }[size]
   return (
     <span className={cn('relative inline-grid shrink-0 place-items-center rounded-full bg-accent-tint font-semibold text-accent-ink', dim, className)} aria-hidden="true">
       {initials(name)}

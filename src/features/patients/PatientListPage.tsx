@@ -94,7 +94,7 @@ export function PatientListPage() {
 
       <section aria-label="Search and filters" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <SearchInput value={q} onValueChange={(v) => set({ q: v })} placeholder="Search by name, ID, complaint or doctor" aria-label="Filter patient list" className="min-w-0 flex-1 lg:max-w-md" />
+          <SearchInput value={q} onValueChange={(v) => set({ q: v })} placeholder="Search patients" aria-label="Filter patient list" className="min-w-[10rem] flex-1 lg:max-w-md" />
           <FilterButton
             count={applied.length}
             applied={applied}
@@ -108,7 +108,7 @@ export function PatientListPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <PrioritySegment selected={priorities} onChange={(next) => set({ priority: next.join(',') })} />
-          {filtered && <Button variant="ghost" size="sm" onClick={() => setParams(new URLSearchParams(sortValue !== 'arrival-desc' ? { sort: sortValue } : {}), { replace: true })}>Clear filters</Button>}
+          {filtered && result.total > 0 && <Button variant="ghost" size="sm" onClick={() => setParams(new URLSearchParams(sortValue !== 'arrival-desc' ? { sort: sortValue } : {}), { replace: true })}>Clear filters</Button>}
         </div>
       </section>
 

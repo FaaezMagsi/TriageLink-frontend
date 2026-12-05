@@ -195,7 +195,7 @@
   --space-row-y: 0.75rem;
   --space-nav-row: 2.25rem;    /* sidebar item height: 36 on a pointer, 44 on touch */
   --space-nav-gap: 0.125rem;
-  --space-tabbar: calc(4rem + env(safe-area-inset-bottom, 0px)); /* phone tab bar. 0 from 768 px up */
+  --space-tabbar: calc(64px + env(safe-area-inset-bottom, 0px)); /* phone tab bar. 0 from 768 px up */
 
   /* ── Sizes ──────────────────────────────────────────────── */
   /* Controls come in three heights: 36 small, 44 standard, 48 large. A small one grows to 44 on touch.

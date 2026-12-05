@@ -103,6 +103,8 @@
   html.app-scroll { overflow-y: scroll; }
   html.dark { color-scheme: dark; }
   html, body, #root { min-height: 100%; }
+  /* viewport-fit=cover: keep content clear of the notch when the phone is turned sideways. */
+  body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
   body {
     background-color: var(--bg);
     color: var(--ink);
