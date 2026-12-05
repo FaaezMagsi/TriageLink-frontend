@@ -361,6 +361,9 @@
     --accent-tint: rgb(27 49 98 / 0.16);
     --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent); --side-label: var(--muted); --side-icon: var(--ink-2);
     --chart-axis: #2c3242;
+    /* Priority marks: Apple's Increase Contrast system colours (light), each about 4.5:1 on white. */
+    --chart-low: #008932; --chart-mod: #a16a00; --chart-high: #c55300; --chart-crit: #e9152d;
+    --low-dot: #008932; --mod-dot: #a16a00; --high-dot: #c55300; --crit-dot: #e9152d;
     --field-top: var(--control); --field-bottom: var(--control);
     --field-top-hover: var(--ink-2); --field-bottom-hover: var(--ink-2);
     --field-edge: var(--control);
@@ -379,6 +382,9 @@
     --accent-tint: rgb(169 189 240 / 0.26);
     --side-edge: var(--control); --side-divider: var(--line); --side-select-edge: var(--accent); --side-label: var(--muted); --side-icon: var(--ink-2);
     --chart-axis: #ddd7d3;
+    /* Priority marks: Apple's Increase Contrast system colours (dark). */
+    --chart-low: #4ad968; --chart-mod: #fedf43; --chart-high: #ffa056; --chart-crit: #ff6165;
+    --low-dot: #4ad968; --mod-dot: #fedf43; --high-dot: #ffa056; --crit-dot: #ff6165;
     --field-top: var(--control); --field-bottom: var(--control);
     --field-top-hover: var(--ink-2); --field-bottom-hover: var(--ink-2);
     --field-edge: var(--control);
