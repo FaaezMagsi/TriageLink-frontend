@@ -20,7 +20,7 @@ export function TriageDonut({ data, none, rangeLabel, priority, onPriority }: Pr
   const summary = data.map((d) => `${d.priority} ${d.count}`).join(', ')
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader title="Triage distribution" description={`Priority mix of patients who arrived ${rangeLabel}.`} />
+      <CardHeader title="Triage distribution" description={`Patients who arrived ${rangeLabel}.`} />
       <div className="relative mx-auto h-chart-sm w-full max-w-64" role="img" aria-label={`Triage distribution: ${summary}. Total ${total}.`}>
         <MeasuredChart reveal={{ id: 'triage-donut', kind: 'sweep' }}>
           <PieChart accessibilityLayer={false}>
@@ -58,7 +58,6 @@ export function TriageDonut({ data, none, rangeLabel, priority, onPriority }: Pr
         })}
       </ul>
       {none > 0 && <p className="mt-3 text-footnote text-muted">Not shown: <span className="num">{none}</span> discharged {none === 1 ? 'patient' : 'patients'} with no priority recorded.</p>}
-      <p className="mt-3 text-footnote text-muted">Selecting a priority here works like the priority control at the top.</p>
     </Card>
   )
 }

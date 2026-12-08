@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { Card, CardHeader, StatusLabel, Notice, TextLink } from '@/components/ui'
 import { LivePriority } from '@/features/patients/PatientPriority'
+import { usePatientSheet } from '@/features/patients/quick-view/context'
 import { usePriorityOf } from '@/features/patients/usePriorityOf'
 import { isActive, useDemoData, type PriorityFilter } from '@/data/mock'
 import { PRIORITY_RANK } from '@/lib/severity'
@@ -12,6 +12,7 @@ import { ROUTES } from '@/app/routes'
 export function NextToBeSeen({ priority }: { priority: PriorityFilter }) {
   const { snapshot } = useDemoData()
   const priorityOf = usePriorityOf()
+  const { peek } = usePatientSheet()
   // Everyone here is active, so each has a priority: confirmed, simulated ML, or held.
   const next = snapshot.encounters
     .filter((e) => isActive(e) && (e.status === 'Waiting' || e.status === 'In assessment') && (priority === 'all' || priorityOf(e) === priority))
@@ -24,7 +25,7 @@ export function NextToBeSeen({ priority }: { priority: PriorityFilter }) {
         <ul className="-mx-2 flex flex-col">
           {next.map((e) => (
             <li key={e.id} data-hero-row={e.id} className="border-t border-line first:border-t-0">
-              <Link to={ROUTES.patientDetails.path.replace(':id', encodeURIComponent(e.id))} className="group flex items-center gap-4 rounded-md px-2 py-3.5 transition-colors hover:bg-sunken">
+              <button type="button" aria-haspopup="dialog" onClick={() => peek(e.id)} className="group flex w-full items-center gap-4 rounded-md px-2 py-3.5 text-left transition-colors hover:bg-sunken">
                 <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
                 <span className="shrink-0 sm:w-28 max-sm:*:flex-row max-sm:*:flex-wrap max-sm:*:items-center max-sm:*:gap-x-2"><LivePriority e={e} hero="source" /></span>
                 <span className="min-w-0 flex-1">
@@ -34,7 +35,7 @@ export function NextToBeSeen({ priority }: { priority: PriorityFilter }) {
                 </span>
                 <span className="hidden shrink-0 sm:block"><StatusLabel status={e.status} /></span>
                 <ChevronRight className="size-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              </button>
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { BellRing, ChevronRight, ShieldCheck, Siren, type LucideIcon } from 'lucide-react'
+import { BellRing, ChevronRight, ShieldCheck, Siren, Users, type LucideIcon } from 'lucide-react'
 import { Card, CardHeader } from '@/components/ui'
-import { isActive, useDemoData } from '@/data/mock'
+import { inRange, isActive, useDemoData } from '@/data/mock'
 import { resolveIssues } from '@/data/mock/issues'
 import { isOpen } from '@/lib/validation'
 import { ROUTES } from '@/app/routes'
@@ -9,7 +9,7 @@ import { useAlertCenter } from '@/features/alerts/useAlerts'
 import { useMci } from '@/features/mci/useMci'
 import { useVerification } from '@/features/verification/useVerification'
 
-/** Three things to keep an eye on, each one row that opens its screen. */
+/** Four things to keep an eye on, each one row that opens its screen. */
 export function DepartmentStatus() {
   const { snapshot } = useDemoData()
   const { overrides } = useVerification()
@@ -18,6 +18,7 @@ export function DepartmentStatus() {
   const checks = snapshot.encounters.filter(isActive).reduce((n, e) => n + resolveIssues(e, overrides).filter((i) => isOpen(i.status)).length, 0)
   const { incident } = useMci()
   const rows: { to: string; label: string; sub: string; value: string; Icon: LucideIcon }[] = [
+    { to: ROUTES.patients.path, label: 'Recent patients', sub: 'Arrived in the last 24 hours', value: String(inRange(snapshot, '24h').length), Icon: Users },
     { to: ROUTES.alerts.path, label: 'Open alert records', sub: `${critical > 0 ? critical : 'None'} Critical · a patient can have several`, value: String(openAlerts.length), Icon: BellRing },
     { to: ROUTES.dataQuality.path, label: 'Values to check', sub: 'Active patients', value: String(checks), Icon: ShieldCheck },
     { to: ROUTES.mci.path, label: 'MCI status', sub: 'Mass casualty incident', value: !incident ? 'Not active' : incident.status === 'active' ? 'Active' : 'Stood down', Icon: Siren },

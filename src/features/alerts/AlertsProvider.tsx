@@ -17,6 +17,15 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
     setOverrides((o) => ({ ...o, [id]: { status, seededAck: o[id]?.seededAck ?? alert.status === 'acknowledged', events: [...(o[id]?.events ?? []), ev] } }))
     setActions((n) => n + 1)
   }, [])
-  const value = useMemo(() => ({ overrides, actions, acknowledge: (a: CenterAlert) => apply(a, 'acknowledged', 'acknowledged'), resolve: (a: CenterAlert, note: string) => apply(a, 'resolved', 'resolved', note) }), [overrides, actions, apply])
+  const undoAcknowledge = useCallback((alert: CenterAlert) => {
+    setOverrides((o) => {
+      if (o[alert.id]?.status !== 'acknowledged') return o
+      const next = { ...o }
+      delete next[alert.id]
+      return next
+    })
+    setActions((n) => Math.max(0, n - 1))
+  }, [])
+  const value = useMemo(() => ({ overrides, actions, acknowledge: (a: CenterAlert) => apply(a, 'acknowledged', 'acknowledged'), resolve: (a: CenterAlert, note: string) => apply(a, 'resolved', 'resolved', note), undoAcknowledge }), [overrides, actions, apply, undoAcknowledge])
   return <AlertsContext.Provider value={value}>{children}</AlertsContext.Provider>
 }

@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { usePatientSheet } from '@/features/patients/quick-view/context'
+import { UndoToast } from './UndoToast'
 import { useFlipList } from '@/hooks/useFlipList'
 import { useLeavingAlerts } from './useLeavingAlerts'
 import { ResolvedOverlay } from './ResolvedOverlay'
 import { BellRing, CheckCheck, CircleCheck, ClipboardList, Eye, Gauge, HelpCircle, History, ShieldQuestion, SirenIcon, TrendingUp, type LucideIcon } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Button, Card, CardHeader, Chip, EmptyState, Field, Modal, PageHeader, PrimaryButton, Select, SeverityBadge, SimulatedBadge, Textarea, SwipeActions, type SwipeAction, StatTile, LinkButton, TextLink } from '@/components/ui'
+import { Button, Card, Chip, EmptyState, Field, Modal, PageHeader, PrimaryButton, Select, SeverityBadge, SimulatedBadge, Textarea, SwipeActions, type SwipeAction, LinkButton } from '@/components/ui'
 import { ALERT_KINDS, ALERT_LABEL, isDataAlert, type AlertKind, type AlertStatus, type CenterAlert } from '@/data/mock/alerts-center'
 import { useDemoData } from '@/data/mock'
 import { formatClock, formatDay, formatRelative } from '@/lib/time'
@@ -18,10 +20,11 @@ type Filter = (typeof FILTERS)[number]
 const PAGE = 10
 const when = (at: number) => `${formatDay(at)}, ${formatClock(at)}`
 
-const ACTION: Record<AlertKind, { label: string; to: (id: string) => string }> = {
-  critical: { label: 'Open ML assessment', to: (id) => `/ml-triage/${encodeURIComponent(id)}` },
-  review: { label: 'Open assessment', to: (id) => `/ml-triage/${encodeURIComponent(id)}` },
-  escalation: { label: 'Open patient', to: (id) => `/patients/${encodeURIComponent(id)}` },
+/** Where each kind of alert is dealt with. Priority alerts are answered in a dialog, without leaving the list. */
+const ACTION: Record<AlertKind, { label: string; to?: (id: string) => string }> = {
+  critical: { label: 'Review priority' },
+  review: { label: 'Review priority' },
+  escalation: { label: 'Open patient' },
   vitals: { label: 'Review vital signs', to: (id) => `/patients/${encodeURIComponent(id)}?tab=initial` },
   unverified: { label: 'Verify values', to: (id) => `/patients/${encodeURIComponent(id)}?tab=quality` },
   missing: { label: 'Add or review values', to: (id) => `/patients/${encodeURIComponent(id)}?tab=quality` },
@@ -38,50 +41,67 @@ function ResolveModal({ alert, onClose, onResolve }: { alert: CenterAlert; onClo
   )
 }
 
-function AlertCard({ a, now, lead, leaving, onResolving, onGone }: { a: CenterAlert; now: number; lead: boolean; leaving: boolean; onResolving: () => void; onGone: () => void }) {
-  const { acknowledge, resolve } = useAlertActions()
-  const [modal, setModal] = useState(false)
+function StatusText({ status }: { status: AlertStatus }) {
+  const Icon = status === 'resolved' ? CircleCheck : status === 'acknowledged' ? Eye : HelpCircle
+  return <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap text-footnote', status === 'open' ? 'font-semibold text-ink' : 'font-medium text-ink-2')}><Icon className="size-4 text-muted" aria-hidden="true" />{STATUS_LABEL[status]}</span>
+}
+
+/** One alert as a short row: what, who, why, and the next step. Everything else is one tap away in Details. */
+function AlertCard({ a, now, lead, leaving, onAcknowledge, onResolving, onGone }: { a: CenterAlert; now: number; lead: boolean; leaving: boolean; onAcknowledge: () => void; onResolving: () => void; onGone: () => void }) {
+  const { resolve } = useAlertActions()
+  const { peek, confirmPriority } = usePatientSheet()
+  const [modal, setModal] = useState<'details' | 'resolve' | null>(null)
   const row = useRef<HTMLLIElement>(null)
   const Icon = KIND_ICON[a.kind]
   const act = ACTION[a.kind]
+  const canResolve = a.status !== 'resolved' && !isDataAlert(a.kind)
   const swipe: SwipeAction[] = [
-    ...(a.status === 'open' ? [{ label: 'Acknowledge', Icon: CheckCheck, onSelect: () => acknowledge(a), className: 'bg-sunken text-ink' }] : []),
+    ...(a.status === 'open' ? [{ label: 'Acknowledge', Icon: CheckCheck, onSelect: onAcknowledge, className: 'bg-sunken text-ink' }] : []),
     // Resolving still asks for a note, so a swipe can never close an alert by accident.
-    ...(a.status !== 'resolved' && !isDataAlert(a.kind) ? [{ label: 'Resolve', Icon: CircleCheck, onSelect: () => setModal(true), className: 'bg-primary text-primary-ink' }] : []),
+    ...(canResolve ? [{ label: 'Resolve', Icon: CircleCheck, onSelect: () => setModal('resolve'), className: 'bg-primary text-primary-ink' }] : []),
   ]
+  const variant = lead ? 'primary' : 'secondary'
   return (
     <li ref={row} data-flip={a.id} inert={leaving}>
       <SwipeActions actions={swipe}>
-      <div className="p-4 sm:p-6">
+      <div className="p-4 sm:px-6">
       {a.status !== 'resolved' && a.severity === 'Critical' && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-crit-dot" />}
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 items-start gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sunken text-ink-2"><Icon className="size-5" aria-hidden="true" /></span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><SeverityBadge level={a.severity} /><p className="text-headline text-ink">{ALERT_LABEL[a.kind]}</p></div>
-            <p className="mt-1 text-callout text-ink-2"><TextLink to={`/patients/${encodeURIComponent(a.patientId)}`}>{a.name}</TextLink> <span className="num text-muted">{a.patientId}</span></p>
-            <p className="mt-2 text-callout text-ink">{a.description}</p>
+      <div className="flex items-start gap-4">
+        <span className="hidden size-11 shrink-0 place-items-center rounded-full bg-sunken text-ink-2 sm:grid"><Icon className="size-5" aria-hidden="true" /></span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><SeverityBadge level={a.severity} /><p className="text-headline text-ink">{ALERT_LABEL[a.kind]}</p></div>
+            <StatusText status={a.status} />
+          </div>
+          <p className="mt-1 text-callout text-ink-2">
+            <button type="button" aria-haspopup="dialog" onClick={() => peek(a.patientId)} className="rounded-md font-semibold text-ink underline-offset-4 hover:underline pointer-coarse:-my-[0.8125rem] pointer-coarse:py-[0.8125rem]">{a.name}</button>
+            <span className="text-muted"> · {formatRelative(now, a.createdAt)}</span>
+          </p>
+          <p className="mt-1 text-callout text-ink">{a.description}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {act.to ? <LinkButton to={act.to(a.patientId)} size="sm" variant={variant}>{act.label}</LinkButton>
+              : <Button size="sm" variant={variant} aria-haspopup="dialog" onClick={() => (a.kind === 'escalation' ? peek(a.patientId) : confirmPriority(a.patientId))}>{act.label}</Button>}
+            {a.status === 'open' && <Button variant="secondary" size="sm" onClick={onAcknowledge} leftIcon={<CheckCheck className="size-4" />}>Acknowledge</Button>}
+            <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setModal('details')}>Details</Button>
           </div>
         </div>
-        <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap text-callout', a.status === 'open' ? 'font-semibold text-ink' : 'font-medium text-ink-2')}>
-          {a.status === 'resolved' ? <CircleCheck className="size-4 text-muted" aria-hidden="true" /> : a.status === 'acknowledged' ? <Eye className="size-4 text-muted" aria-hidden="true" /> : <HelpCircle className="size-4 text-muted" aria-hidden="true" />}{STATUS_LABEL[a.status]}
-        </span>
-      </div>
-      <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 text-footnote sm:grid-cols-3">
-        <div><dt className="text-muted">Raised</dt><dd className="font-medium text-ink">{when(a.createdAt)} <span className="font-normal text-muted">({formatRelative(now, a.createdAt)})</span></dd></div>
-        <div><dt className="text-muted">Responsible staff</dt><dd className="font-medium text-ink">{a.staff}</dd></div>
-        <div><dt className="text-muted">{a.status === 'resolved' ? 'Resolved' : 'Current status'}</dt><dd className="font-medium text-ink">{a.status === 'resolved' && a.resolvedAt ? when(a.resolvedAt) : STATUS_LABEL[a.status]}</dd></div>
-      </dl>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <LinkButton to={act.to(a.patientId)} size="sm" variant={lead ? 'primary' : 'secondary'}>{act.label}</LinkButton>
-        {a.status === 'open' && <Button variant="secondary" size="sm" onClick={() => acknowledge(a)} leftIcon={<CheckCheck className="size-4" />}>Acknowledge</Button>}
-        {a.status !== 'resolved' && !isDataAlert(a.kind) && <Button variant="secondary" size="sm" onClick={() => setModal(true)}>Resolve</Button>}
-        {a.status !== 'resolved' && isDataAlert(a.kind) && <span className="text-footnote text-muted">Closes when the values are verified, corrected or reviewed.</span>}
       </div>
       </div>
       </SwipeActions>
       {leaving && <ResolvedOverlay row={row} onGone={onGone} />}
-      {modal && <ResolveModal alert={a} onClose={() => setModal(false)} onResolve={(n) => { onResolving(); resolve(a, n); setModal(false) }} />}
+      <Modal placement="side" open={modal === 'details'} onClose={() => setModal(null)} title={ALERT_LABEL[a.kind]} description={`${a.name} · ${a.patientId}`}
+        footer={canResolve ? <><Button variant="secondary" onClick={() => setModal(null)}>Close</Button><PrimaryButton onClick={() => setModal('resolve')}>Resolve</PrimaryButton></> : <Button variant="secondary" onClick={() => setModal(null)}>Close</Button>}>
+        <SeverityBadge level={a.severity} />
+        <p className="mt-3 text-body text-ink">{a.description}</p>
+        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t border-line pt-4 text-callout">
+          <dt className="text-muted">Status</dt><dd className="font-medium text-ink">{STATUS_LABEL[a.status]}</dd>
+          <dt className="text-muted">Raised</dt><dd className="font-medium text-ink">{when(a.createdAt)}</dd>
+          <dt className="text-muted">Staff</dt><dd className="font-medium text-ink">{a.staff}</dd>
+          {a.status === 'resolved' && a.resolvedAt && <><dt className="text-muted">Resolved</dt><dd className="font-medium text-ink">{when(a.resolvedAt)}</dd></>}
+        </dl>
+        {a.status !== 'resolved' && isDataAlert(a.kind) && <p className="mt-4 text-footnote text-muted">Closes when the values are verified, corrected or reviewed.</p>}
+      </Modal>
+      {modal === 'resolve' && <ResolveModal alert={a} onClose={() => setModal(null)} onResolve={(n) => { onResolving(); resolve(a, n); setModal(null) }} />}
     </li>
   )
 }
@@ -92,6 +112,11 @@ export function AlertsPage() {
   const [filter, setFilter] = useState<Filter>('All')
   const [kind, setKind] = useState<AlertKind | 'all'>('all')
   const [shown, setShown] = useState(PAGE)
+  const [showHistory, setShowHistory] = useState(false)
+  const [undo, setUndo] = useState<CenterAlert | null>(null)
+  const closeHistory = useCallback(() => setShowHistory(false), [])
+  const closeUndo = useCallback(() => setUndo(null), [])
+  const { acknowledge, undoAcknowledge } = useAlertActions()
 
   const active = all.filter((a) => a.status !== 'resolved')
   const count = (f: Filter) => f === 'All' ? active.length : f === 'Resolved' ? all.length - active.length : active.filter((a) => a.severity === f).length
@@ -109,13 +134,8 @@ export function AlertsPage() {
 
   return (
     <Page>
-      <PageHeader title="Critical Alerts" description="Alerts from the last 24 hours that need a person to look." badge={<SimulatedBadge />} />
-      <div className="grid grid-cols-2 gap-tiles lg:grid-cols-4">
-        {([['Active alerts', active.length, 'not resolved'], ['Critical', active.filter((a) => a.severity === 'Critical').length, 'active'], ['Not yet acknowledged', unack, 'open'], ['Resolved', all.length - active.length, 'last 24 hours']] as const).map(([l, n, h]) => (
-          <StatTile key={l} label={l} value={n} hint={h} />
-        ))}
-      </div>
-
+      <PageHeader title="Critical Alerts" description={`Last 24 hours · ${unack} not yet acknowledged`} badge={<SimulatedBadge />}
+        actions={<Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={() => setShowHistory(true)} leftIcon={<History className="size-4" aria-hidden="true" />}>History</Button>} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter alerts">
           {FILTERS.map((f) => <Chip key={f} pressed={filter === f} aria-pressed={filter === f} onClick={() => { setFilter(f); setShown(PAGE) }}>{f} <span className="num ml-1 opacity-80">{count(f)}</span></Chip>)}
@@ -127,13 +147,12 @@ export function AlertsPage() {
         <Card><EmptyState icon={<BellRing className="size-6" aria-hidden="true" />} title={filter === 'Resolved' ? 'No resolved alerts yet' : 'No alerts here'} description={filter === 'Resolved' ? 'Resolved alerts appear here with who closed them.' : 'Nothing needs attention for this filter. Try another one.'} /></Card>
       ) : (
         <>
-          <ul ref={listRef} className="inset-list" aria-label="Alerts">{visible.map((a, i) => <AlertCard key={a.id} a={a} now={snapshot.now} lead={i === 0} leaving={isLeaving(a.id)} onResolving={() => keep(a.id, i)} onGone={() => release(a.id)} />)}</ul>
+          <ul ref={listRef} className="inset-list" aria-label="Alerts">{visible.map((a, i) => <AlertCard key={a.id} a={a} now={snapshot.now} lead={i === 0} onAcknowledge={() => { acknowledge(a); setUndo(a) }} leaving={isLeaving(a.id)} onResolving={() => keep(a.id, i)} onGone={() => release(a.id)} />)}</ul>
           <div className="flex flex-col items-center gap-3"><p className="text-callout text-muted" aria-live="polite">Showing {Math.min(shown, list.length)} of {list.length} alerts</p>{shown < list.length && <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>Show more</Button>}</div>
         </>
       )}
 
-      <Card>
-        <CardHeader title="Alert history" description="Latest events across all alerts, including actions taken in this session." action={<History className="size-5 text-muted" aria-hidden="true" />} />
+      <Modal placement="side" open={showHistory} onClose={closeHistory} title="Alert history" description="Latest events, including actions taken in this session.">
         <ol className="flex flex-col gap-4 border-l-2 border-line pl-5" aria-label="Alert history">
           {history.map((h) => (
             <li key={h.id} className="text-callout">
@@ -142,7 +161,8 @@ export function AlertsPage() {
             </li>
           ))}
         </ol>
-      </Card>
+      </Modal>
+      {undo && <UndoToast key={undo.id} message={`Acknowledged: ${ALERT_LABEL[undo.kind].toLowerCase()} for ${undo.name}.`} onUndo={() => { undoAcknowledge(undo); setUndo(null) }} onClose={closeUndo} />}
     </Page>
   )
 }

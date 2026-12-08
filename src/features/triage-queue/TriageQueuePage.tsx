@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { useAppNavigate } from '@/app/view-transition'
+import { useSearchParams } from 'react-router-dom'
+import { usePatientSheet } from '@/features/patients/quick-view/context'
 import { useFlipList } from '@/hooks/useFlipList'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ListOrdered, SearchX } from 'lucide-react'
@@ -18,7 +18,6 @@ import { useTriageResolver } from '@/features/ml/useMl'
 import { HELD_PRIORITY, QUEUE_ML_STATES, QUEUE_SORTS, QUEUE_STATUSES, QUEUE_VIEWS, effectivePriority, inView, queryQueue, type QueueRow, type QueueSort, type QueueView } from './queue'
 
 const SIZES = [10, 25, 50]
-const mlLink = (id: string) => `/ml-triage/${encodeURIComponent(id)}`
 
 const URGENT_FIRST = [...SEVERITIES].reverse()
 
@@ -29,7 +28,7 @@ const HeldNote = () => <span className="block whitespace-nowrap text-footnote fo
 export function TriageQueuePage() {
   const { snapshot } = useDemoData()
   const resolve = useTriageResolver()
-  const navigate = useAppNavigate()
+  const { peek } = usePatientSheet()
   // The full search hint only where the field can hold it: not on phones, and not where it first shares a row with the filters.
   const roomy = useMediaQuery('(min-width: 40rem) and (max-width: 87.49rem), (min-width: 93.75rem)')
   const tableRows = useFlipList<HTMLTableSectionElement>()
@@ -116,19 +115,19 @@ export function TriageQueuePage() {
         <>
           {/* Wide screens: table, which fits without sideways scrolling. Phones and tablets: cards. */}
           <TableWrap tabIndex={undefined} className="hidden overflow-visible xl:block">
-            <Table className="min-w-0 [--space-row-x:0.5rem] wide:[--space-row-x:0.625rem] [&_tbody_a]:scroll-mt-32 [&_th]:sticky [&_th]:top-[var(--topbar-bottom)] [&_th]:z-10 [&_th]:border-b-0 [&_th]:bg-surface [&_th]:shadow-[0_1px_0_var(--line)] [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl">
+            <Table className="min-w-0 [--space-row-x:0.5rem] wide:[--space-row-x:0.625rem] [&_th]:sticky [&_th]:top-[var(--topbar-bottom)] [&_th]:z-10 [&_th]:border-b-0 [&_th]:bg-surface [&_th]:shadow-[0_1px_0_var(--line)] [&_th:first-child]:rounded-tl-xl [&_th:last-child]:rounded-tr-xl">
               <caption className="sr-only">Triage queue</caption>
               <THead><TR>{['Patient', 'Chief complaint', 'Arrival', 'Vital signs', 'ML category', 'Clinician-confirmed', 'Data check', 'Workflow status'].map((h) => <TH key={h} className={cn(h === 'Arrival' && 'hidden 2xl:table-cell')}>{h}</TH>)}</TR></THead>
               <TBody ref={tableRows}>
                 {result.rows.map((r) => (
-                  <TR key={r.e.id} data-flip={r.e.id} data-hero-row={r.e.id} interactive onClick={(ev) => navigate(mlLink(r.e.id), ev.currentTarget)}>
+                  <TR key={r.e.id} data-flip={r.e.id} data-hero-row={r.e.id} interactive onClick={() => peek(r.e.id)}>
                     <TD className="whitespace-nowrap">
-                      <Link to={mlLink(r.e.id)} onClick={(ev) => ev.stopPropagation()} className="group/patient flex min-h-11 flex-col justify-center rounded-md">
+                      <button type="button" aria-haspopup="dialog" onClick={(ev) => { ev.stopPropagation(); peek(r.e.id) }} className="group/patient flex min-h-11 scroll-mt-32 flex-col justify-center rounded-md text-left">
                         <span data-hero="name" className="w-fit font-semibold text-ink group-hover/patient:underline">{r.e.name}</span>
                         <span className="num text-footnote text-muted">{r.e.id} · {r.entered.age ?? '–'}</span>
                         {/* Below 1536px the arrival column folds in here, so the table fits and rows keep one height. */}
                         <span className="num text-footnote text-muted 2xl:hidden" title={`Arrived ${formatDay(r.e.arrivedAt)}, ${formatClock(r.e.arrivedAt)}`}>waiting {wait(r)}</span>
-                      </Link>
+                      </button>
                     </TD>
                     <TD className="max-w-[12rem]"><span className="line-clamp-2" title={r.e.complaint}>{r.e.complaint}</span></TD>
                     <TD className="hidden whitespace-nowrap 2xl:table-cell"><span className="num block">{formatDay(r.e.arrivedAt)}, {formatClock(r.e.arrivedAt)}</span><span className="block text-footnote text-muted">waiting {wait(r)}</span></TD>
@@ -146,7 +145,9 @@ export function TriageQueuePage() {
           <ul ref={cardRows} className="inset-list xl:hidden">
             {result.rows.map((r) => (
               <li key={r.e.id} data-flip={r.e.id} data-hero-row={r.e.id}>
-                <Link to={mlLink(r.e.id)} className="block p-4 transition-colors focus-visible:outline-offset-[-2px] active:bg-sunken">
+                <div className="relative p-4 transition-colors has-[:active]:bg-sunken">
+                  {/* The button covers the card, so the whole card opens the sheet and the details stay readable text. */}
+                  <button type="button" aria-haspopup="dialog" aria-label={`Open ${r.e.name}`} onClick={() => peek(r.e.id)} className="absolute inset-0 z-10 focus-visible:outline-offset-[-2px]" />
                   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p data-hero="name" className="w-fit max-w-full break-words text-headline text-ink">{r.e.name}</p><p className="num text-footnote text-muted">{r.e.id} · {r.entered.age ?? '–'} · waiting {wait(r)}</p></div><StatusLabel status={r.e.status} className="text-footnote" /></div>
                   <p className="mt-3 text-callout text-ink">{r.e.complaint}</p>
                   <div className="mt-2"><VitalSummary entered={r.entered} issues={r.issues} /></div>
@@ -156,7 +157,7 @@ export function TriageQueuePage() {
                   </dl>
                   {r.summary.state !== 'clean' && <div className="mt-3"><PatientDataFlag summary={r.summary} /></div>}
                   <p className="mt-2 text-footnote text-muted">{r.e.doctor ?? 'No staff assigned'}</p>
-                </Link>
+                </div>
               </li>
             ))}
           </ul>

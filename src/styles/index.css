@@ -405,7 +405,7 @@
   .dark .segment-flat-pill { background: var(--pill-fill); box-shadow: var(--pill-shadow); }
   /* Menus, dialogs and results: the thickest glass, nearly solid so text on it never competes with what is behind. */
   .material-float { background: var(--float-fill); box-shadow: var(--float-shadow); -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7); }
-  .dark .material-float { --muted: var(--float-muted); }
+  .dark .material-float { --muted: var(--float-muted); --error: #ff9a94; }
   @supports not (backdrop-filter: blur(1px)) { .material-float { background: var(--raised); } }
   @media (prefers-reduced-transparency: reduce) {
     body::before { display: none; }

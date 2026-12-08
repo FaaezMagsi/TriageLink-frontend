@@ -2,9 +2,9 @@ import type { Encounter } from '@/data/mock'
 import { LivePriority } from '@/features/patients/PatientPriority'
 import { usePriorityOf } from '@/features/patients/usePriorityOf'
 import { useCallback, useMemo, useState } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { Info, ShieldCheck } from 'lucide-react'
 import { Page } from '@/components/layout/PageContainer'
-import { Card, CardHeader, EmptyState, PageHeader, SegmentedControl, Select, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, StatTile, Pagination, TextLink } from '@/components/ui'
+import { Button, Modal, Card, CardHeader, EmptyState, PageHeader, SegmentedControl, Select, Table, TableWrap, TBody, TD, TH, THead, TR, SimulatedBadge, StatTile, Pagination, TextLink } from '@/components/ui'
 import { useDemoData, RANGES, type RangeKey } from '@/data/mock'
 import { CATEGORIES, CATEGORY_META, FIELD_BY_KEY, FIELDS, isOpen, type IssueCategory } from '@/lib/validation'
 import { CategoryBadge, PatientDataFlag, VerificationStatusLabel } from '@/components/validation/badges'
@@ -25,6 +25,8 @@ export function DataQualityDashboard() {
   const [category, setCategory] = useState<IssueCategory | 'all'>('all')
   const [onlyOpen, setOnlyOpen] = useState(true)
   const [page, setPage] = useState(1)
+  const [showRules, setShowRules] = useState(false)
+  const closeRules = useCallback(() => setShowRules(false), [])
   const range = KEYS[label]
   const rangeLong = RANGES.find((r) => r.value === range)!.long
 
@@ -38,46 +40,31 @@ export function DataQualityDashboard() {
   const pages = Math.max(1, Math.ceil(rows.length / SIZE))
   const p = Math.min(page, pages)
   const shown = rows.slice((p - 1) * SIZE, p * SIZE)
-  const clean = st.total - st.rows.length
 
   return (
     <Page>
-      <PageHeader title="Data Quality" description={`Values that are missing, impossible, suspicious or in the wrong unit, for ${rangeLong}. Nothing is corrected automatically.`} badge={<SimulatedBadge label={`Demo data${actions > 0 ? ` · ${actions} staff ${actions === 1 ? 'action' : 'actions'} this session`.slice(0) : ''}`} />} />
+      <PageHeader title="Data Quality" description={`${st.requiring.toLocaleString()} of ${st.total.toLocaleString()} records need verification, for ${rangeLong}.`} badge={<SimulatedBadge label={`Demo data${actions > 0 ? ` · ${actions} staff ${actions === 1 ? 'action' : 'actions'} this session` : ''}`} />}
+        actions={<Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={() => setShowRules(true)} leftIcon={<Info className="size-4" aria-hidden="true" />}>How values are judged</Button>} />
       <SegmentedControl label="Date range" options={LABELS} value={label} onChange={(l) => { setLabel(l); setPage(1) }} className="w-full sm:w-[22rem]" />
 
-      <section aria-label="Data quality summary" className="grid grid-cols-2 gap-tiles lg:grid-cols-4">
-        <StatTile label="Total records" value={st.total} hint={`${clean.toLocaleString()} have no flagged values`} />
-        <StatTile label="Require verification" value={st.requiring} hint="At least one open flag" />
-        <StatTile label="Invalid values" value={st.open.invalid} hint="Open. Impossible readings" />
-        <StatTile label="Missing values" value={st.open.missing} hint="Open. Nothing recorded" />
-        <StatTile label="Suspicious values" value={st.open.suspicious} hint="Open. Outside the usual range" />
-        <StatTile label="Verified records" value={st.verified} hint="Every flag resolved by staff" />
-        <StatTile label="Pending verification" value={st.pending} hint="Sent for a second check" />
-        <StatTile label="Corrected values" value={st.corrected} hint="Replaced by staff. Originals kept" />
-      </section>
-
-      <div className="grid grid-cols-1 gap-section lg:grid-cols-[1.1fr_1fr]">
-        <Card className="min-w-0">
-          <CardHeader title="By category" description="Open means not yet resolved by staff." />
-          <ul className="flex flex-col divide-y divide-line">
-            {CATEGORIES.map((c) => (
-              <li key={c} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
-                <div className="min-w-0"><CategoryBadge category={c} /><p className="mt-2 text-footnote text-muted">{CATEGORY_META[c].meaning}</p></div>
-                <div className="shrink-0 text-right"><p className="num text-title2 text-ink">{st.open[c]}</p><p className="text-footnote text-muted">open of {st.flagged[c]}</p></div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card className="min-w-0">
-          <CardHeader title="How a value is judged" description="Rules used by registration and every patient screen." />
-          <TableWrap><Table className="min-w-0">
-            <caption className="sr-only">Demonstration validation limits</caption>
-            <THead><TR><TH>Field</TH><TH>Possible</TH><TH>Common in ED</TH></TR></THead>
-            <TBody>{FIELDS.map((f) => <TR key={f.key}><TD>{f.short}</TD><TD className="num whitespace-nowrap">{f.hard[0]} to {f.hard[1]}</TD><TD className="num whitespace-nowrap">{f.usual[0]} to {f.usual[1]} {f.unit}</TD></TR>)}</TBody>
-          </Table></TableWrap>
-          <div className="mt-4"><ThresholdNotice /></div>
-        </Card>
+      <div className="flex flex-col gap-3">
+        <section aria-label="Open flags by category" className="grid grid-cols-2 gap-tiles lg:grid-cols-5 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
+          {CATEGORIES.map((c) => <StatTile key={c} label={CATEGORY_META[c].label} value={st.open[c]} hint={`open of ${st.flagged[c].toLocaleString()}`} />)}
+        </section>
+        <p className="text-footnote text-muted">{st.verified.toLocaleString()} records verified · {st.pending.toLocaleString()} waiting for a second check · {st.corrected.toLocaleString()} values corrected</p>
       </div>
+
+      <Modal placement="side" open={showRules} onClose={closeRules} title="How values are judged" description="Rules used by registration and every patient screen. Nothing is corrected automatically.">
+        <ul className="divide-y divide-line">
+          {CATEGORIES.map((c) => <li key={c} className="py-3 first:pt-0"><CategoryBadge category={c} /><p className="mt-1.5 text-footnote text-muted">{CATEGORY_META[c].meaning}</p></li>)}
+        </ul>
+        <TableWrap className="mt-4"><Table className="min-w-0 [--space-row-x:0.75rem]">
+          <caption className="sr-only">Demonstration validation limits</caption>
+          <THead><TR><TH>Field</TH><TH>Possible</TH><TH>Common in ED</TH></TR></THead>
+          <TBody>{FIELDS.map((f) => <TR key={f.key}><TD>{f.short}</TD><TD className="num">{f.hard[0]} to {f.hard[1]}</TD><TD className="num">{f.usual[0]} to {f.usual[1]} {f.unit}</TD></TR>)}</TBody>
+        </Table></TableWrap>
+        <div className="mt-4"><ThresholdNotice /></div>
+      </Modal>
 
       <Card>
         <CardHeader title="Records to review" description="Highest priority first. Open a record to verify, edit or mark values as reviewed." />

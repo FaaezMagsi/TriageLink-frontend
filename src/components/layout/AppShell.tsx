@@ -5,6 +5,7 @@ import { getCrumbs } from '@/app/routes'
 import { pageVariants } from '@/design/motion'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { signalRouteDrawn } from '@/app/route-signal'
+import { PatientSheetProvider } from '@/features/patients/quick-view/PatientSheetProvider'
 import { MobileDrawer } from './MobileDrawer'
 import { Sidebar } from './Sidebar'
 import { TabBar } from './TabBar'
@@ -68,7 +69,7 @@ export function AppShell() {
         <main id="main" ref={main} tabIndex={-1} className="min-w-0 flex-1 pb-tabbar outline-none">
           {/* A link click already cross-fades the whole page (ViewTransitionLinks), so the page's own fade is skipped then. */}
           <motion.div key={pathname} variants={pageVariants} initial={document.documentElement.dataset.vt ? false : 'initial'} animate="animate">
-            <Outlet />
+            <PatientSheetProvider><Outlet /></PatientSheetProvider>
           </motion.div>
         </main>
       </div>

@@ -16,11 +16,7 @@ import { KpiGrid } from './KpiGrid'
 import { TriageDonut } from './TriageDonut'
 import { ArrivalsChart } from './ArrivalsChart'
 import { NeedsAttention } from './CriticalAlerts'
-import { DataQualityCard } from './DataQualityCard'
-import { qualityStats } from '@/features/verification/stats'
-import { useVerification } from '@/features/verification/useVerification'
 import { RoomMap } from './RoomMap'
-import { RecentPatients } from './RecentPatients'
 import { NextToBeSeen } from './NextToBeSeen'
 import { DepartmentStatus } from './DepartmentStatus'
 
@@ -35,7 +31,7 @@ function AboutData() {
       <p className="text-callout font-semibold text-ink">About this data</p>
       <p className="mt-2 text-footnote text-muted">Everything here is simulated from the synthetic dataset. No hospital system is connected, and patients are fictional.</p>
       <p className="mt-2 text-footnote text-muted">Priority is the clinician-confirmed one, otherwise the simulated ML category. Active patients with neither are held at High until confirmed.</p>
-      <p className="mt-2 text-footnote text-muted">The date range applies to arrivals, the triage mix, recent patients and data quality. Priority applies to next to be seen, needs attention, arrivals and recent patients. Rooms and department status always show the whole department right now.</p>
+      <p className="mt-2 text-footnote text-muted">The date range applies to arrivals and the triage mix. Priority applies to next to be seen, needs attention and arrivals. Rooms and department status always show the whole department right now.</p>
     </Dropdown>
   )
 }
@@ -44,7 +40,6 @@ export function DashboardPage() {
   const { snapshot, ahead, refreshing, refresh } = useDemoData()
   const [range, setRange] = useState<RangeKey>('24h')
   const [priority, setPriority] = useState<PriorityFilter>('all')
-  const { overrides } = useVerification()
   const navigate = useAppNavigate()
   const priorityOf = usePriorityOf()
   const long = RANGES.find((r) => r.value === range)!.long
@@ -60,16 +55,13 @@ export function DashboardPage() {
       arrivals: arrivalsSeries(snapshot, range, priority, priorityOf),
       rooms: roomMap(snapshot, priorityOf),
       alerts: alerts(snapshot, priorityOf, priority),
-      rows: inView,
-      quality: qualityStats(snapshot, range, overrides),
     }
-  }, [snapshot, range, priority, overrides, priorityOf])
+  }, [snapshot, range, priority, priorityOf])
 
   return (
     <Page>
       <PageHeader
         title="Overview"
-        description={<span className="hidden sm:inline">The emergency department right now, from simulated data.</span>}
         actions={<PrimaryButton onClick={(ev) => navigate(ROUTES.registration.path, ev.currentTarget)} leftIcon={<UserPlus className="size-5" aria-hidden="true" />}>New registration</PrimaryButton>}
         badge={
           <span className="inline-flex items-center gap-1">
@@ -96,8 +88,6 @@ export function DashboardPage() {
           <div className="lg:col-span-8"><ArrivalsChart data={data.arrivals} rangeLabel={rangeLabel} priority={priority} daily={range === '7d' || range === '30d'} stats={data.stats} /></div>
           <div className="lg:col-span-4"><TriageDonut data={data.donut.slices} none={data.donut.none} rangeLabel={rangeLabel} priority={priority} onPriority={setPriority} /></div>
         </div>
-        <RecentPatients rows={data.rows} now={snapshot.now} />
-        <DataQualityCard stats={data.quality} rangeLabel={rangeLabel} />
       </div>
       <p className="text-footnote text-muted">{SAFETY_DISCLAIMER} All patients and figures here are simulated.</p>
     </Page>

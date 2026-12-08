@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useAppNavigate } from '@/app/view-transition'
+import { usePatientSheet } from '@/features/patients/quick-view/context'
 import { ChevronRight, CircleCheck } from 'lucide-react'
 import { Card, CardHeader, Notice } from '@/components/ui'
 import { LivePriority } from '@/features/patients/PatientPriority'
 import { useDemoData, type AlertSummary } from '@/data/mock'
-import { ROUTES } from '@/app/routes'
 import { SEVERITY_STYLE } from '@/lib/severity'
 import { formatRelative } from '@/lib/time'
 import { cn } from '@/lib/cn'
@@ -14,16 +13,12 @@ const SHOWN = 3
 /** Who needs attention now, most urgent first.
  *  Rows stay calm: a thin priority bar on the left edge marks each one, and only the single most urgent patient breathes. */
 export function NeedsAttention({ summary }: { summary: AlertSummary }) {
-  const navigate = useAppNavigate()
+  const { peek } = usePatientSheet()
   const { snapshot } = useDemoData()
   const [all, setAll] = useState(false)
   const list = summary.items
   const visible = all ? list : list.slice(0, SHOWN)
-  const { counts } = summary
-  const groups = ([[counts.critical, 'critical'], [counts.escalation, 'escalated'], [counts.review, 'awaiting urgent review'], [counts.vitals, 'with unusual vital signs']] as const).filter(([n]) => n > 0)
-  // One patient can be in several groups, so the groups may add up to more than the number of patients.
-  const overlap = groups.reduce((sum, [n]) => sum + n, 0) > list.length
-  const summaryLine = `${list.length} ${list.length === 1 ? 'patient' : 'patients'}: ${groups.map(([n, label]) => `${n} ${label}`).join(', ')}.${overlap ? ' Some are in more than one group.' : ''}`
+  const summaryLine = `${list.length} ${list.length === 1 ? 'patient' : 'patients'}, most urgent first.`
   return (
     <Card className="h-full">
       <CardHeader title="Needs attention" description={list.length ? summaryLine : 'Nothing urgent right now.'} />
@@ -35,7 +30,8 @@ export function NeedsAttention({ summary }: { summary: AlertSummary }) {
             <li key={a.key} data-hero-row={a.patientId} className="border-t border-line first:border-t-0">
               <button
                 type="button"
-                onClick={(ev) => navigate(ROUTES.patientDetails.path.replace(':id', a.patientId), ev.currentTarget)}
+                aria-haspopup="dialog"
+                onClick={() => peek(a.patientId)}
                 className="group relative flex w-full items-center gap-4 rounded-md py-3.5 pl-4 pr-2 text-left transition-colors hover:bg-sunken"
               >
                 <span aria-hidden="true" className={cn('absolute inset-y-3 left-0 w-[3px] rounded-full', SEVERITY_STYLE[a.priority].dot)} />
